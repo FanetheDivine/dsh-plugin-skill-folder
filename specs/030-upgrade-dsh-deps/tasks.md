@@ -28,10 +28,10 @@ description: "Task list for upgrading DSH dependencies to 0.3.0-rc.1 and enforci
 
 **Independent Test**: 运行 `pnpm install` 与 `pnpm vitest run tests/dependency-versions.test.ts`
 
-- [ ] T004 [US1] 更新 `package.json`：全部 `@deepseek-ai/dsh-*` 固定 `0.3.0-rc.1`，`@deepseek-ai/cordis` 设为 `~4.2.0`，`@deepseek-ai/cordis-plugin-loader` 设为 `~1.2.0`，`@deepseek-ai/schemastery` 设为 `~3.20.0`，`react` 与 `react-dom` 设为 `^19.3.1`，`@types/react` 与 `@types/react-dom` 设为 `~19.3`，`engines.node` 设为 `^24.22.3 || >=26.13.1`
-- [ ] T005 [US1] 运行 `pnpm install` 解析 `0.3.0-rc.1` 依赖树并生成 `pnpm-lock.yaml`（必要时通过隔离 Node `>=24.22.3` 或先更新 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 以放行新发布的 `0.3.0-rc.1` / `cordis` / `cosmokit` / `schemastery` 包）
-- [ ] T006 [US2] 根据 `pnpm-lock.yaml` 解析出的全部 `@deepseek-ai/*` 包同步更新 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude`
-- [ ] T007 [US2] 扩展 `tests/dependency-versions.test.ts`，校验 `package.json` 全部 `dsh-*` 锁定同版本、`pnpm-lock.yaml` 中每个 `@deepseek-ai/*` 包单一版本解析且 `dsh-*` 等于目标版本、`pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 与 `pnpm-lock.yaml` 中的 `@deepseek-ai/*` 包一一对应
+- [X] T004 [US1] 更新 `package.json`：全部 `@deepseek-ai/dsh-*` 固定 `0.3.0-rc.1`，`@deepseek-ai/cordis` 设为 `~4.2.0`，`@deepseek-ai/cordis-plugin-loader` 设为 `~1.2.0`，`@deepseek-ai/schemastery` 设为 `~3.20.0`，`react` 与 `react-dom` 设为 `^19.3.1`，`@types/react` 与 `@types/react-dom` 设为 `~19.3`，`engines.node` 设为 `^24.22.3 || >=26.13.1`
+- [X] T005 [US1] 运行 `pnpm install` 解析 `0.3.0-rc.1` 依赖树并生成 `pnpm-lock.yaml`（必要时通过隔离 Node `>=24.22.3` 或先更新 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 以放行新发布的 `0.3.0-rc.1` / `cordis` / `cosmokit` / `schemastery` 包）
+- [X] T006 [US2] 根据 `pnpm-lock.yaml` 解析出的全部 `@deepseek-ai/*` 包同步更新 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude`
+- [X] T007 [US2] 扩展 `tests/dependency-versions.test.ts`，校验 `package.json` 全部 `dsh-*` 锁定同版本、`pnpm-lock.yaml` 中每个 `@deepseek-ai/*` 包单一版本解析且 `dsh-*` 等于目标版本、`pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 与 `pnpm-lock.yaml` 中的 `@deepseek-ai/*` 包一一对应
 
 **Checkpoint**: `pnpm install` 与 `pnpm vitest run tests/dependency-versions.test.ts` 通过；提交 Phase 2 commit。
 
