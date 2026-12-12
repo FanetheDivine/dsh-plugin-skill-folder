@@ -100,6 +100,47 @@ async function releasePresetScope(lease: object): Promise<void> {
   if (typeof dispose === 'function') await (dispose as () => Promise<void>).call(lease);
 }
 
+/** PTC 根注册表在 `ctx.tools.get()` 中暴露的程序入口名。 */
+const PTC_ENTRY_NAME = 'run_code';
+
+/**
+ * 安全读取作用域下可见的工具定义。
+ * 宿主未选中根注册表时抛出 `TOOL_REGISTRY_UNAVAILABLE`，按不可见处理。
+ */
+function readTool(
+  tools: ToolsService | undefined,
+  toolName: string,
+  scope: object | undefined,
+): { readonly name?: string } | undefined {
+  if (tools === undefined) return undefined;
+  try {
+    return tools.get(toolName, scope);
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (error as { code?: unknown }).code === 'TOOL_REGISTRY_UNAVAILABLE'
+    ) {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+/**
+ * 判断工具对当前 Agent 是否可用。
+ * 原生根注册表直接返回工具定义；PTC 根注册表只暴露 `run_code`，工具作为程序绑定可用。
+ */
+function hasTool(
+  tools: ToolsService | undefined,
+  toolName: string,
+  scope: object | undefined,
+): boolean {
+  return (
+    readTool(tools, toolName, scope) !== undefined ||
+    readTool(tools, PTC_ENTRY_NAME, scope) !== undefined
+  );
+}
+
 /** 判断消息来源是否是原生技能目录。 */
 function isCatalogSource(message: { source?: unknown }): boolean {
   const source = message.source as { kind?: unknown } | undefined;
@@ -135,8 +176,7 @@ export function apply(ctx: Context, config?: unknown): void {
       defaultLimit: current.defaultLimit,
       descriptionMaxLength: current.descriptionMaxLength,
       readSkills,
-      hasSkillLoader: (context) =>
-        services.tools?.get('skill', context.agent as object) !== undefined,
+      hasSkillLoader: (context) => hasTool(services.tools, 'skill', context.agent as object),
     });
     return services.tools?.register(tool) ?? (() => undefined);
   };
@@ -240,7 +280,7 @@ export function apply(ctx: Context, config?: unknown): void {
           const decision = await next();
           if (decision.kind === 'reject') return decision;
           // 本 Agent 看不到检索工具时保持原生行为
-          const searchVisible = services.tools?.get(TOOL_NAME, agent) !== undefined;
+          const searchVisible = hasTool(services.tools, TOOL_NAME, agent);
           if (!searchVisible) return decision;
           if (!decision.messages.some(isCatalogSource)) return decision;
           const cwd = await services.workingDirectory?.ensure(agent, signal);

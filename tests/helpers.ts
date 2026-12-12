@@ -3,7 +3,7 @@ import type {
   SettingsFormPathOp,
   SettingsFormScope,
   SettingsFormScopeSnapshot,
-} from '@deepseek-ai/dsh-client-ui-primitives';
+} from '@deepseek-ai/dsh-client-ui-primitives/client';
 
 import type { Context } from '../src/types.ts';
 

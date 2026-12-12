@@ -1,5 +1,5 @@
 // 配置表单测试：文件夹 JSON 草稿的格式化与解析、增删改、移动成员、保存与放弃。
-import type { SettingsFormScope } from '@deepseek-ai/dsh-client-ui-primitives';
+import type { SettingsFormScope } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import { describe, expect, it } from 'vitest';
 
 import { type FolderFields, FolderForm } from '../src/client/folder-form.ts';

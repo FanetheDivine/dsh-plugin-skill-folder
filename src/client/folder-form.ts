@@ -10,8 +10,8 @@ import type {
   SettingsFormActions,
   SettingsFormScope,
   SettingsFormShell,
-} from '@deepseek-ai/dsh-client-ui-primitives';
-import { SettingsFormModel } from '@deepseek-ai/dsh-client-ui-primitives';
+} from '@deepseek-ai/dsh-client-ui-primitives/client';
+import { SettingsFormModel } from '@deepseek-ai/dsh-client-ui-primitives/client';
 
 import type { FolderConfig } from '../config.ts';
 import { DESCRIPTION_MAX_LENGTH_RANGE, MAX_LIMIT, PLUGIN_ID } from '../constants.ts';

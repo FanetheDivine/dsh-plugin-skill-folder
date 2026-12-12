@@ -44,6 +44,27 @@ describe('apply 接线', () => {
     expect(result).toBe(decision);
   });
 
+  it('PTC 根注册表只暴露 run_code 时仍折叠目录', async () => {
+    const ctx = makePluginCtx({ tools: ['run_code'] });
+    apply(ctx as never, { folders: [{ name: 'lark', description: '飞书', skills: ['lark-doc'] }] });
+    const result = (await ctx._runPreStep({ agent: { id: 'a' } }, async () => ({
+      kind: 'enter' as const,
+      messages: [ctx.catalog],
+    }))) as { messages: { content: { text?: string }[] }[] };
+    const text = result.messages[0]?.content[0]?.text ?? '';
+    expect(text).toContain('`lark` (1 skills): 飞书');
+    expect(text).not.toContain('`lark-doc`');
+  });
+
+  it('未选中根注册表抛出 TOOL_REGISTRY_UNAVAILABLE 时保持目录不变', async () => {
+    const err = Object.assign(new Error('unavailable'), { code: 'TOOL_REGISTRY_UNAVAILABLE' });
+    const ctx = makePluginCtx({ toolsGetError: err });
+    apply(ctx as never, { folders: [{ name: 'lark', description: '飞书', skills: ['lark-doc'] }] });
+    const decision = { kind: 'enter' as const, messages: [ctx.catalog] };
+    const result = await ctx._runPreStep({ agent: { id: 'a' } }, async () => decision);
+    expect(result).toBe(decision);
+  });
+
   it('没有目录消息时不读取技能快照', async () => {
     const ctx = makePluginCtx();
     let snapshots = 0;
@@ -92,11 +113,12 @@ describe('apply 接线', () => {
 });
 
 describe('检索工具注册', () => {
-  it('注册 skill_search，参数说明中的默认数量来自配置', () => {
+  it('注册 skill_search，声明 host 为 independent 且默认数量来自配置', () => {
     const ctx = makePluginCtx();
     apply(ctx as never, { defaultLimit: 9 });
     const tool = ctx._registeredTools.find((entry) => entry.name === 'skill_search');
     expect(tool).toBeDefined();
+    expect(tool?.host).toBe('independent');
     expect(tool?.parameters?.properties?.limit?.description).toContain('default 9');
   });
 
@@ -145,6 +167,19 @@ describe('检索工具注册', () => {
     await expect(tool?.execute({ query: 'lark' }, { agent: { id: 'a' } })).rejects.toThrow(
       'skill loader',
     );
+  });
+
+  it('PTC 根注册表只暴露 run_code 时仍允许执行 skill_search', async () => {
+    const ctx = makePluginCtx({ tools: ['run_code'] });
+    apply(ctx as never, {
+      folders: [{ name: 'lark', description: '飞书', skills: ['lark-doc'] }],
+    });
+    const tool = ctx._registeredTools.find((entry) => entry.name === 'skill_search');
+    const result = await tool?.execute(
+      { folder: 'lark' },
+      { agent: { id: 'a' }, signal: new AbortController().signal },
+    );
+    expect(result).toMatchObject({ folder: 'lark', total: 1, complete: true });
   });
 });
 

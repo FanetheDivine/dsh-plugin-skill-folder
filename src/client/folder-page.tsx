@@ -6,7 +6,7 @@
 
 // Type-only：拉取 plugins.row.config 槽位声明。
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client';
-import type { SettingsFormLabels } from '@deepseek-ai/dsh-client-ui-primitives';
+import type { SettingsFormLabels } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import {
   Checkbox,
   IconFolderOpenOutlineRegular,
@@ -15,8 +15,12 @@ import {
   IconSparkleRegular,
   SettingsForm,
   SettingsValueField,
-} from '@deepseek-ai/dsh-client-ui-primitives';
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots';
+} from '@deepseek-ai/dsh-client-ui-primitives/client';
+import type {
+  InjectFace,
+  PropsLocale,
+  PropsRuntime,
+} from '@deepseek-ai/dsh-client-ui-slots/client';
 import {
   DndContext,
   type DragEndEvent,

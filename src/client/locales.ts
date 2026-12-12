@@ -145,7 +145,7 @@ export const en: Record<FolderKey, string> = {
   'options.descriptionMaxLengthHint': '40–2000 characters; longer text is cut with an ellipsis.',
 };
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** 技能文件夹前端文案，键集取自中文字典。 */
     'dsh-plugin-skill-folder': FolderKey;
