@@ -62,10 +62,10 @@ description: "Task list for upgrading DSH dependencies to 0.3.0-rc.1 and enforci
 
 **Independent Test**: 后端 `run-test.mjs` 与浏览器 `browser-test.mjs` 全部 PASS，仓库 `pnpm format && pnpm full-check` 通过
 
-- [ ] T016 [US3] 在仓库外用户目录准备隔离 Node `>=24.22.3` 运行时，运行 `bash .dsh/skills/real-device-test/scripts/setup-env.sh` 搭建 `0.3.0-rc.1` 测试 profile
-- [ ] T017 [US3] 使用隔离 Node `>=24.22.3` 运行 `run-test.mjs` 验证后端用例（A1、B0~B8），并运行 `gui-up.sh` 与 `browser-test.mjs` 验证浏览器用例（C1~C7）；若发现宿主漂移导致驱动假设过时则最小修复 `.dsh/skills/real-device-test/` 并同步 `tests/rdt-scripts.test.ts`
-- [ ] T018 [US3] 关闭 GUI 进程并删除测试 profile 与隔离 Node 临时目录，确认工作区无残留临时文件
-- [ ] T019 [US3] 在 `CHANGELOG.md` 的 `## Unreleased` 下增加本次升级与规范条目，运行 `pnpm format && pnpm full-check` 复核通过
+- [X] T016 [US3] 在仓库外用户目录准备隔离 Node `>=24.22.3` 运行时，运行 `bash .dsh/skills/real-device-test/scripts/setup-env.sh` 搭建 `0.3.0-rc.1` 测试 profile
+- [X] T017 [US3] 使用隔离 Node `>=24.22.3` 运行 `run-test.mjs` 验证后端用例（A1、B0~B8），并运行 `gui-up.sh` 与 `browser-test.mjs` 验证浏览器用例（C1~C7）；若发现宿主漂移导致驱动假设过时则最小修复 `.dsh/skills/real-device-test/` 并同步 `tests/rdt-scripts.test.ts`
+- [X] T018 [US3] 关闭 GUI 进程并删除测试 profile 与隔离 Node 临时目录，确认工作区无残留临时文件
+- [X] T019 [US3] 在 `CHANGELOG.md` 的 `## Unreleased` 下增加本次升级与规范条目，运行 `pnpm format && pnpm full-check` 复核通过
 
 **Checkpoint**: 实机测试通过且质量门禁通过；提交 Phase 4 commit，随后执行 `speckit-worktree-finish` 完成 PR、合并与 worktree 清理。
 

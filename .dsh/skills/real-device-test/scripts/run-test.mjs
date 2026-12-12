@@ -468,13 +468,16 @@ try {
     const origin = webServer.getOrigin();
     const connection = app.get('connection');
     assert(connection, '缺少 connection 服务');
-    assert.equal(
-      typeof connection.authenticatedUrl,
-      'function',
-      'connection 没有 authenticatedUrl()',
-    );
+    const entries = [];
+    app.emit(webServer, 'webserver/entry-url', `${origin}/`, entries);
+    const entryUrl =
+      entries[0]?.url ??
+      (typeof connection.authenticatedUrl === 'function'
+        ? connection.authenticatedUrl(`${origin}/`)
+        : undefined);
+    assert(entryUrl, '无法获取带启动 token 的入口 URL');
     // 浏览器的第一条请求用启动 token 换会话 cookie，之后的同源请求带 cookie
-    const handshake = await fetch(connection.authenticatedUrl(`${origin}/`), {
+    const handshake = await fetch(entryUrl, {
       redirect: 'manual',
     });
     const cookies = (handshake.headers.getSetCookie?.() ?? []).map((c) => c.split(';', 1)[0]);
