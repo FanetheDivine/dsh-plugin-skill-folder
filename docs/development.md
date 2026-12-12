@@ -52,7 +52,7 @@
 
 ## 环境要求
 
-- Node.js 24.9 及以上，与 DSH 的运行要求一致；CI 使用 Node 24。
+- Node.js 24.22.3 及以上的 24.x 版本，或 26.13.1 及以上，与 DSH 的运行要求一致；CI 使用 Node 24。
 - pnpm 11。
 
 ## 命令
@@ -104,7 +104,7 @@
 | `tests/package-pack.test.ts` | npm 包只含发布所需文件，含前端产物与元数据资源（产物测试） |
 | `tests/pack-report.test.ts` | `npm pack --json` 的数组与对象两种报告形状都能解析 |
 | `tests/metadata.test.ts` | 插件元数据的结构、键集、禁用字符与清单声明 |
-| `tests/dependency-versions.test.ts` | `dsh-*` 依赖版本一致，并以同版本列入 `minimumReleaseAgeExclude` |
+| `tests/dependency-versions.test.ts` | 直接与传递 `@deepseek-ai/*` 依赖单一版本解析、版本一致与 `minimumReleaseAgeExclude` 完整匹配 |
 | `tests/dist-freshness.test.ts` | 产物新鲜度判定的三种状态 |
 | `tests/worktree-extension.test.ts` | worktree 扩展的创建、复用与清理 |
 | `tests/sync-main.test.ts` | 主工作区 `main` 快进到 `origin/main`，不满足约束时保持原样 |

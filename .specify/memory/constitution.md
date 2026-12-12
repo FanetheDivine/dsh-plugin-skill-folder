@@ -1,14 +1,14 @@
 <!--
 Sync Impact Report
-- Version change: 2.0.0 → 2.0.1
-- Modified principles: 无
+- Version change: 2.0.1 → 2.1.0
+- Modified principles: I. 宿主依赖版本（纳入传递依赖与传递 peerDependencies 对齐及豁免要求）
 - Added principles: 无
 - Removed principles: 无
 - Added sections: 无
 - Removed sections: 无
-- Modified sections: 项目名由 `dsh-plugin-template` 改为 `dsh-plugin-skill-folder`
+- Modified sections: 无
 - Templates requiring updates: 无，plan、spec、tasks 模板在运行时读取本文件
-- Follow-up TODOs: 把 npm Trusted Publisher 绑定到新仓库与 `.github/workflows/ci.yml`
+- Follow-up TODOs: 无
 -->
 
 # dsh-plugin-skill-folder Constitution
@@ -17,13 +17,13 @@ Sync Impact Report
 
 ### I. 宿主依赖版本
 
-全部 `@deepseek-ai/*` 依赖 MUST 以同版本 `@deepseek-ai/dsh` 为准：
+全部 `@deepseek-ai/*` 依赖（含直接依赖与 `pnpm-lock.yaml` 中的传递依赖和传递 `peerDependencies`）MUST 以同版本 `@deepseek-ai/dsh` 为准：
 
-- `@deepseek-ai/dsh-*` 依赖 MUST 锁定为同一个确切版本，版本号与对齐的 `@deepseek-ai/dsh` 相同。
-- cordis 子包与其他 `@deepseek-ai/*` 依赖 MUST 使用该版本 `@deepseek-ai/dsh` 在 `dependencies` 中声明的版本。
-- 每个 `@deepseek-ai/dsh-*` 依赖 MUST 以 `<包名>@<版本>` 列入 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude`。
+- 全部 `@deepseek-ai/dsh-*` 直接依赖 MUST 锁定为同一个确切版本，版本号与对齐的 `@deepseek-ai/dsh` 相同；`pnpm-lock.yaml` 中的全部 `@deepseek-ai/dsh-*` 传递依赖与传递 `peerDependencies` MUST 解析到该确切版本。
+- `cordis` 子包（`@deepseek-ai/cordis`、`@deepseek-ai/cordis-plugin-loader`、`@deepseek-ai/cordis-plugin-include`、`@deepseek-ai/cordis-plugin-group` 等）、`@deepseek-ai/cosmokit` 与 `@deepseek-ai/schemastery` MUST 使用该版本 `@deepseek-ai/dsh` 及其直接依赖链声明的版本，且每个 `@deepseek-ai/*` 包在 `pnpm-lock.yaml` 中 MUST 只解析为单一版本。
+- `pnpm-lock.yaml` 中的全部 `@deepseek-ai/*` 包（含直接依赖、传递依赖与传递 `peerDependencies`）MUST 以 `<包名>@<解析版本>` 列入 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude`，且不得残留未使用的条目。
 
-理由：插件与宿主共享同一份实例，版本错位会产生第二份实例或接口不匹配。`dsh-*` 处于 rc 阶段，未列入 `minimumReleaseAgeExclude` 时 `pnpm install` 失败。
+理由：插件与宿主共享同一份实例，直接或传递 peer 版本错位会产生第二份实例或接口不匹配。`@deepseek-ai/*` 包在发版初期受 `minimumReleaseAge` 限制，未将全部直接与传递包列入 `minimumReleaseAgeExclude` 时 `pnpm install` 会失败。
 
 ### II. 测试同步（不可协商）
 
@@ -124,4 +124,4 @@ Sync Impact Report
   - PATCH：措辞澄清。
 - `/speckit-plan` 的 Constitution Check 与 `/speckit-analyze` MUST 逐条核对本宪章。
 
-**Version**: 2.0.1 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-20
+**Version**: 2.1.0 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-12-13
