@@ -59,12 +59,13 @@ DSH 插件是一个 npm 包。宿主按约定的入口加载它。
 改写规则：
 
 1. 决策为 `reject` 时原样返回。
-2. 本 Agent 看不到 `skill_search` 时原样返回，受限作用域保持原生行为。
-3. 消息列表中没有 `source.kind === 'skill-catalog'` 时原样返回，不读取技能快照。
-4. 读取技能快照失败时记录警告并原样返回，下一轮再试。
-5. 没有条目被折叠时返回原消息对象，原生目录逐字节不变。
-6. 折叠正文与本会话已呈现的最后一份目录正文相同时，把这条重发的目录消息移出本步骤：模型该轮看不到它，会话记录也不新增它。
-7. 有条目被折叠时替换正文，`source` 追加 `foldedBy: "dsh-plugin-skill-folder"`。
+2. 本 Agent 看不到 `skill_search` 时原样返回，受限作用域保持原生行为；PTC 根注册表下以 `run_code` 可见性为准。
+3. 未选中根注册表抛出 `TOOL_REGISTRY_UNAVAILABLE` 时原样返回。
+4. 消息列表中没有 `source.kind === 'skill-catalog'` 时原样返回，不读取技能快照。
+5. 读取技能快照失败时记录警告并原样返回，下一轮再试。
+6. 没有条目被折叠时返回原消息对象，原生目录逐字节不变。
+7. 折叠正文与本会话已呈现的最后一份目录正文相同时，把这条重发的目录消息移出本步骤：模型该轮看不到它，会话记录也不新增它。
+8. 有条目被折叠时替换正文，`source` 追加 `foldedBy: "dsh-plugin-skill-folder"`。
 
 `source.entries` 保持原值。原生监听用它与历史摘要比较，据此决定是否重发目录；改写它会让目录反复重发。
 
@@ -93,10 +94,10 @@ DSH 插件是一个 npm 包。宿主按约定的入口加载它。
 
 ### 检索
 
-`skill_search` 只读取摘要，不读取指令正文：
+`skill_search` 声明 `host: "independent"`，只读取摘要，不读取指令正文：
 
 1. 校验参数：`query` 与 `folder` 至少给一个，`query` 最多 512 字符，`limit` 1–20，`offset` 非负。
-2. 校验本 Agent 能看到原生 `skill` 加载器。
+2. 校验本 Agent 能看到原生 `skill` 加载器或处于 PTC 根注册表下。
 3. 用 `cwd` 与 `scope` 读取技能快照。
 4. 分词、评分、排序、分页，输出摘要与所属文件夹。
 
@@ -150,7 +151,7 @@ DSH 插件是一个 npm 包。宿主按约定的入口加载它。
 | --- | --- |
 | `@deepseek-ai/cordis`、`@deepseek-ai/schemastery` | `dependencies` 由宿主提供实例，构建保持 external |
 | `@deepseek-ai/dsh-tools`、`@deepseek-ai/dsh-agent` | 仅类型，编译后不留运行时依赖 |
-| `react`、`react-dom`、`@deepseek-ai/dsh-client-ui-primitives` | 平台种子，前端产物保持 external |
+| `react`、`react-dom`、`@deepseek-ai/dsh-client-ui-primitives/client`、`@deepseek-ai/dsh-client-ui-slots/client` | 平台种子，前端产物保持 external |
 | `@dnd-kit/core` | `devDependencies`，前端构建内联进 `dist/client.js` |
 
 前端产物的平台种子清单见 `tsdown.config.ts` 的 `PLATFORM_MODULES`。清单之外的模块一律内联，宿主模块表里没有的 `require` 会在运行时抛错。

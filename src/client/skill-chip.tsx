@@ -3,13 +3,13 @@
  * 导出 SkillChip、其 props 与菜单项构造函数 moveMenuEntries。
  */
 
-import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives';
+import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import {
   IconChevronDownOutlineRegular,
   IconDragHandleOutlineRegular,
   Menu,
-} from '@deepseek-ai/dsh-client-ui-primitives';
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots';
+} from '@deepseek-ai/dsh-client-ui-primitives/client';
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client';
 import { useDraggable } from '@dnd-kit/core';
 import { useState } from 'react';
 import type { NS } from './locales.ts';

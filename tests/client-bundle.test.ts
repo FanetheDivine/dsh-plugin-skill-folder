@@ -27,8 +27,10 @@ const PLATFORM_MODULES = new Set([
   'react-dom/client',
   '@deepseek-ai/cordis',
   '@deepseek-ai/dsh-client-ui-slots',
+  '@deepseek-ai/dsh-client-ui-slots/client',
   '@deepseek-ai/dsh-client-web-react',
   '@deepseek-ai/dsh-client-ui-primitives',
+  '@deepseek-ai/dsh-client-ui-primitives/client',
   '@deepseek-ai/dsh-client-ui-attachment',
   '@deepseek-ai/dsh-client-schema-form',
 ]);
@@ -100,7 +102,12 @@ describe('前端产物（dist/client.js）', () => {
     const exported = registration?.factory((id) => {
       requested.add(id);
       if (!PLATFORM_MODULES.has(id)) throw new Error(`产物请求了平台种子之外的模块：${id}`);
-      if (id === '@deepseek-ai/dsh-client-ui-primitives') return primitivesStub;
+      if (
+        id === '@deepseek-ai/dsh-client-ui-primitives' ||
+        id === '@deepseek-ai/dsh-client-ui-primitives/client'
+      ) {
+        return primitivesStub;
+      }
       return nodeRequire(id);
     });
     if (exported === undefined) throw new Error('产物工厂没有返回导出对象');

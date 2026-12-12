@@ -26,6 +26,8 @@ export interface PluginLogCall {
 export interface ToolStub {
   /** 工具名。 */
   name?: string;
+  /** 执行主机模式。 */
+  host?: string;
   /** 参数 schema。 */
   parameters?: { properties?: Record<string, { description?: string }> };
   /** 执行函数。 */
@@ -36,6 +38,8 @@ export interface ToolStub {
 export interface PluginCtxOptions {
   /** 宿主可见的工具名，默认包含 `skill_search` 与 `skill`。 */
   tools?: string[];
+  /** 调用 `tools.get` 时抛出的错误（模拟无根注册表 `TOOL_REGISTRY_UNAVAILABLE`）。 */
+  toolsGetError?: Error;
   /** 技能快照。 */
   skills?: SkillSummary[];
   /** 技能检索是否完整。 */
@@ -161,8 +165,10 @@ export function makePluginCtx(options: PluginCtxOptions = {}) {
     },
     tools: {
       // 注册不改变本 Agent 的可见性：只有宿主报告的工具名才可见
-      get: (toolName: string) =>
-        visibleTools.has(toolName) ? (findTool(toolName) ?? { name: toolName }) : undefined,
+      get: (toolName: string) => {
+        if (options.toolsGetError !== undefined) throw options.toolsGetError;
+        return visibleTools.has(toolName) ? (findTool(toolName) ?? { name: toolName }) : undefined;
+      },
       register: (definition: ToolStub & { output?: { schema?: unknown } }) => {
         assertSupportedJsonSchema(definition.parameters);
         assertSupportedJsonSchema(definition.output?.schema);

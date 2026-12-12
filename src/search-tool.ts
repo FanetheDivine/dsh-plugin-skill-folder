@@ -135,6 +135,7 @@ function nullableString(): { oneOf: { type: 'string' | 'null' }[] } {
 export function buildSearchTool(options: SkillSearchToolOptions) {
   return {
     name: TOOL_NAME,
+    host: 'independent' as const,
     description: SEARCH_TOOL_DESCRIPTION,
     parameters: {
       type: 'object',

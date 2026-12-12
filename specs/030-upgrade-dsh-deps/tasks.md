@@ -43,14 +43,14 @@ description: "Task list for upgrading DSH dependencies to 0.3.0-rc.1 and enforci
 
 **Independent Test**: 运行 `pnpm format && pnpm full-check`
 
-- [ ] T008 [US1] 更新 `src/index.ts`：新增安全查询工具可见性的辅助函数，捕获 `TOOL_REGISTRY_UNAVAILABLE` 并在 PTC 根注册表（`run_code` 可见）下判定 `skill` 与 `skill_search` 可用
-- [ ] T009 [P] [US1] 更新 `src/search-tool.ts`：在 `buildSearchTool` 返回的工具定义中设置 `host: 'independent' as const`
-- [ ] T010 [P] [US1] 更新 `src/client/index.ts`、`src/client/locales.ts`、`src/client/folder-page.tsx`、`src/client/folder-card.tsx`、`src/client/folder-form.ts`、`src/client/skill-chip.tsx` 中的 `@deepseek-ai/dsh-client-ui-primitives/client` 与 `@deepseek-ai/dsh-client-ui-slots/client` 导入，并修复 React 19 类型兼容问题
-- [ ] T011 [P] [US1] 更新 `tsdown.config.ts`、`vitest.config.ts` 与 `tests/client-bundle.test.ts` 的 `PLATFORM_MODULES` 与别名解析，同时兼容包根与 `/client` 子路径
-- [ ] T012 [P] [US1] 更新 `tests/support/primitives.ts` 指向 `@deepseek-ai/dsh-client-ui-primitives/src/client/*`，同步更新 `tests/client.test.ts` 的导入与渲染检查
-- [ ] T013 [US1] 更新 `tests/support/plugin-ctx.ts` 与 `tests/plugin.test.ts`，补充 PTC 根注册表（`run_code` 可见、`get('skill')`/`get('skill_search')` 返回 `undefined`）与无根注册表抛出 `TOOL_REGISTRY_UNAVAILABLE` 的测试用例，并验证 `host: 'independent'`
-- [ ] T014 [P] [US1] 更新 `docs/how-it-works.md`，同步目录改写、检索、`host: 'independent'` 与 `/client` 依赖说明
-- [ ] T015 [US1] 运行 `pnpm format && pnpm full-check` 验证类型检查、lint、源码测试、构建与产物测试全部通过
+- [X] T008 [US1] 更新 `src/index.ts`：新增安全查询工具可见性的辅助函数，捕获 `TOOL_REGISTRY_UNAVAILABLE` 并在 PTC 根注册表（`run_code` 可见）下判定 `skill` 与 `skill_search` 可用
+- [X] T009 [P] [US1] 更新 `src/search-tool.ts`：在 `buildSearchTool` 返回的工具定义中设置 `host: 'independent' as const`
+- [X] T010 [P] [US1] 更新 `src/client/index.ts`、`src/client/locales.ts`、`src/client/folder-page.tsx`、`src/client/folder-card.tsx`、`src/client/folder-form.ts`、`src/client/skill-chip.tsx` 中的 `@deepseek-ai/dsh-client-ui-primitives/client` 与 `@deepseek-ai/dsh-client-ui-slots/client` 导入，并修复 React 19 类型兼容问题
+- [X] T011 [P] [US1] 更新 `tsdown.config.ts`、`vitest.config.ts` 与 `tests/client-bundle.test.ts` 的 `PLATFORM_MODULES` 与别名解析，同时兼容包根与 `/client` 子路径
+- [X] T012 [P] [US1] 更新 `tests/support/primitives.ts` 指向 `@deepseek-ai/dsh-client-ui-primitives/src/client/*`，同步更新 `tests/client.test.ts` 的导入与渲染检查
+- [X] T013 [US1] 更新 `tests/support/plugin-ctx.ts` 与 `tests/plugin.test.ts`，补充 PTC 根注册表（`run_code` 可见、`get('skill')`/`get('skill_search')` 返回 `undefined`）与无根注册表抛出 `TOOL_REGISTRY_UNAVAILABLE` 的测试用例，并验证 `host: 'independent'`
+- [X] T014 [P] [US1] 更新 `docs/how-it-works.md`，同步目录改写、检索、`host: 'independent'` 与 `/client` 依赖说明
+- [X] T015 [US1] 运行 `pnpm format && pnpm full-check` 验证类型检查、lint、源码测试、构建与产物测试全部通过
 
 **Checkpoint**: `pnpm format && pnpm full-check` 零失败；提交 Phase 3 commit。
 
