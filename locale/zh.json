@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "折叠skill",
+    "title": "Skill 文件夹",
     "description": "可视化地对全局skill进行分组折叠，避免会话一次性加载全部skill"
   }
 }
