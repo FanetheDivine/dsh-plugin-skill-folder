@@ -31,11 +31,11 @@
 
 **Independent Test**: 宪章版本、链接与文件地图符合规格；`pnpm full-check` 通过。
 
-- [ ] T010 [US2] 更新 `.specify/constitution.md`：新增原则 VI，版本升至 `2.2.0`，更新 Sync Impact Report 与 `Last Amended`
-- [ ] T011 [P] [US4] 更新 `docs/development.md`：原则 VI 链接、Spec Kit 流程表、维护章节、worktree 脚本维护、测试表说明与文件地图
-- [ ] T012 [P] [US4] 更新 `docs/how-it-works.md` 与 `docs/known-risks.md` 的宪章链接
-- [ ] T013 [P] [US4] 更新 `CHANGELOG.md`，在 `Unreleased` 增加本次同步条目
-- [ ] T014 按 spec 的 Success Criteria 搜索核对残留，运行 `pnpm format && pnpm full-check`
+- [x] T010 [US2] 更新 `.specify/constitution.md`：新增原则 VI，版本升至 `2.2.0`，更新 Sync Impact Report 与 `Last Amended`
+- [x] T011 [P] [US4] 更新 `docs/development.md`：原则 VI 链接、Spec Kit 流程表、维护章节、worktree 脚本维护、测试表说明与文件地图
+- [x] T012 [P] [US4] 更新 `docs/known-risks.md` 的宪章链接并核对 `docs/how-it-works.md`
+- [x] T013 [P] [US4] 更新 `CHANGELOG.md`，在 `Unreleased` 增加本次同步条目
+- [x] T014 按 spec 的 Success Criteria 搜索核对残留，运行 `pnpm format && pnpm full-check`
 
 ## Dependencies
 

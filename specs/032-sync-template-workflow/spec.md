@@ -132,6 +132,6 @@ Agent 收到需求后先生成 worktree，再由各 skill 按当前分支定位 
 
 ## Assumptions
 
-- 模板 HEAD 为 `D:\Git\self\dsh-plugin-template` 的 `3ecd88a`（PR #31）。
+- 模板 HEAD 为模板仓库提交 `3ecd88a`（PR #31）。
 - 本次同步只覆盖流程、约束、文档与脚本测试，不引入模板的 demo 源码与模板专属文档。
 - 现有插件前端实现保持原样，后续前端需求再按原则 VI 评估。
