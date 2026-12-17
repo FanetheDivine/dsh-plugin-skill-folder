@@ -21,9 +21,9 @@
 
 **Independent Test**: 搜索 skill 无 hook 与旧脚本路径；`AGENTS.md` 主流程与模板一致。
 
-- [ ] T007 [P] [US1] 同步 12 个 `.dsh/skills/speckit-*/SKILL.md` 到模板 HEAD，新增 `speckit-intake`
-- [ ] T008 [US1] 更新 `AGENTS.md` 的主工作区规则、开发流程、issue 说明与提交规则，保留本仓库项目说明与文档索引
-- [ ] T009 运行 `pnpm format && pnpm check`
+- [x] T007 [P] [US1] 同步 12 个 `.dsh/skills/speckit-*/SKILL.md` 到模板 HEAD，新增 `speckit-intake`
+- [x] T008 [US1] 更新 `AGENTS.md` 的主工作区规则、开发流程、issue 说明与提交规则，保留本仓库项目说明与文档索引
+- [x] T009 运行 `pnpm format && pnpm check`
 
 ## Phase 3: User Story 2 & 4（宪章、文档与变更记录）
 
