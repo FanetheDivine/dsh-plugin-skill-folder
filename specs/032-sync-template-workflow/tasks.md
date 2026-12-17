@@ -8,12 +8,12 @@
 
 ## Phase 1: Setup（`.specify/` 打薄与脚本测试）
 
-- [ ] T001 用 `git mv` 移动 `.specify/memory/constitution.md` → `.specify/constitution.md`、`.specify/extensions/worktree/worktree-config.yml` → `.specify/worktree-config.yml`、`.specify/extensions/worktree/scripts/bash/*.sh` → `.specify/scripts/`
-- [ ] T002 用 `git rm` 删除 FR-001 列出的全部上游外壳文件
-- [ ] T003 [P] 复制模板 HEAD 的 6 个工作流脚本到 `.specify/scripts/` 并确认可执行
-- [ ] T004 [P] 同步 `tests/worktree-extension.test.ts` 与 `tests/sync-main.test.ts`
-- [ ] T005 更新 `.gitignore`，删除 `.specify/extensions/*/.specify-dev/` 条目
-- [ ] T006 运行 `pnpm format && pnpm check`
+- [x] T001 用 `git mv` 移动 `.specify/memory/constitution.md` → `.specify/constitution.md`、`.specify/extensions/worktree/worktree-config.yml` → `.specify/worktree-config.yml`、`.specify/extensions/worktree/scripts/bash/*.sh` → `.specify/scripts/`
+- [x] T002 用 `git rm` 删除 FR-001 列出的全部上游外壳文件
+- [x] T003 [P] 复制模板 HEAD 的 6 个工作流脚本到 `.specify/scripts/` 并确认可执行
+- [x] T004 [P] 同步 `tests/worktree-extension.test.ts` 与 `tests/sync-main.test.ts`
+- [x] T005 更新 `.gitignore`，删除 `.specify/extensions/*/.specify-dev/` 条目
+- [x] T006 运行 `pnpm format && pnpm check`
 
 ## Phase 2: User Story 1 & 3（skill 与 AGENTS 主流程）
 
