@@ -37,10 +37,10 @@ description: "Task list for 033-gui-port-fallback implementation"
 
 **Independent Test**: 核对 `.dsh/skills/real-device-test/SKILL.md` 与 `.dsh/skills/real-device-test/references/pitfalls.md`，确认端口说明与脚本行为一致，质量门禁全部通过。
 
-- [ ] T004 [P] 更新 `.dsh/skills/real-device-test/SKILL.md`：更新阶段 2 热更新进程查找、阶段 3 端口回退说明、阶段 5 清理进程查找及环境变量表 `RDT_GUI_PORT` 说明
-- [ ] T005 [P] 更新 `.dsh/skills/real-device-test/references/pitfalls.md`：更新环境表 `EADDRINUSE` 条目为系统分配空闲端口说明
-- [ ] T006 [P] 在 `CHANGELOG.md` 的 `## Unreleased` 下补充本次变更条目
-- [ ] T007 运行 `pnpm format && pnpm check`，确认全部门禁通过
+- [X] T004 [P] 更新 `.dsh/skills/real-device-test/SKILL.md`：更新阶段 2 热更新进程查找、阶段 3 端口回退说明、阶段 5 清理进程查找及环境变量表 `RDT_GUI_PORT` 说明
+- [X] T005 [P] 更新 `.dsh/skills/real-device-test/references/pitfalls.md`：更新环境表 `EADDRINUSE` 条目为系统分配空闲端口说明
+- [X] T006 [P] 在 `CHANGELOG.md` 的 `## Unreleased` 下补充本次变更条目
+- [X] T007 运行 `pnpm format && pnpm check`，确认全部门禁通过
 
 **Checkpoint**: 文档与脚本行为一致，全部门禁通过；本阶段形成 1 个实施 commit。
 
