@@ -23,9 +23,9 @@ description: "Task list for 033-gui-port-fallback implementation"
 
 **Independent Test**: 运行 `pnpm run test:code -- tests/gui-up.test.ts`，端口空闲、端口占用、参数优先级与日志异常用例全部通过。
 
-- [ ] T001 [US1] 修改 `.dsh/skills/real-device-test/scripts/gui-up.sh`：移除 `taskkill` 逻辑；期望端口非 `0` 且处于 `LISTENING` 时改为 `PORT=0`；从 `gui-run.log` 访问地址解析实际端口并导出 `RDT_GUI_PORT` 与 `RDT_GUI_URL`；更新脚本顶部注释
-- [ ] T002 [US1] 新增 `tests/gui-up.test.ts`：使用临时目录与 POSIX 桩命令（`cygpath`、`netstat`、`taskkill`、`dsh`），覆盖端口空闲、端口占用回退 `--port 0` 且不调用 `taskkill`、端口来源优先级（命令行 > `RDT_GUI_PORT` > `3210`）及日志异常失败场景
-- [ ] T003 [US1] 运行 `pnpm format && pnpm check`，确认 `tests/gui-up.test.ts` 与仓库质量门禁通过
+- [X] T001 [US1] 修改 `.dsh/skills/real-device-test/scripts/gui-up.sh`：移除 `taskkill` 逻辑；期望端口非 `0` 且处于 `LISTENING` 时改为 `PORT=0`；从 `gui-run.log` 访问地址解析实际端口并导出 `RDT_GUI_PORT` 与 `RDT_GUI_URL`；更新脚本顶部注释
+- [X] T002 [US1] 新增 `tests/gui-up.test.ts`：使用临时目录与 POSIX 桩命令（`cygpath`、`netstat`、`taskkill`、`dsh`），覆盖端口空闲、端口占用回退 `--port 0` 且不调用 `taskkill`、端口来源优先级（命令行 > `RDT_GUI_PORT` > `3210`）及日志异常失败场景
+- [X] T003 [US1] 运行 `pnpm format && pnpm check`，确认 `tests/gui-up.test.ts` 与仓库质量门禁通过
 
 **Checkpoint**: `gui-up.sh` 端口回退与导出行为通过自动化测试验证；本阶段形成 1 个实施 commit。
 
