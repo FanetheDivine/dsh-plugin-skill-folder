@@ -45,9 +45,9 @@
 
 ## Phase 5: User Story 4 - 升级宪章至 v3.0.0 并同步模板、技能与文档 (Priority: P2)
 
-- [ ] T018 [US4] 升级 `.specify/constitution.md` 至 v3.0.0（重构原则 II、升级原则 IV、新增原则 VII「脚本输出克制」、增补 Governance Spec 阶段门禁表，遵循 `AGENTS.md` 写作规范）
-- [ ] T019 [P] [US4] 更新 `.specify/templates/tasks-template.md`、`.dsh/skills/speckit-tasks/SKILL.md`、`.dsh/skills/speckit-worktree-finish/SKILL.md` 与 `.dsh/skills/release/SKILL.md`（同步测试门禁与 `wait-*.sh`，保留当前项目的旧 spec 审查门禁机制，修正 `release/SKILL.md` 包名）
-- [ ] T020 [P] [US4] 更新 `.dsh/skills/real-device-test/SKILL.md`、`references/cases.md`、`references/pitfalls.md` 与 `docs/development.md`、`docs/i18n.md`、`docs/known-risks.md`（按 `data-model.md` 第 4 节单一归属映射清除失效引用并同步清单）
+- [X] T018 [US4] 升级 `.specify/constitution.md` 至 v3.0.0（重构原则 II、升级原则 IV、新增原则 VII「脚本输出克制」、增补 Governance Spec 阶段门禁表，遵循 `AGENTS.md` 写作规范）
+- [X] T019 [P] [US4] 更新 `.specify/templates/tasks-template.md`、`.dsh/skills/speckit-tasks/SKILL.md`、`.dsh/skills/speckit-worktree-finish/SKILL.md` 与 `.dsh/skills/release/SKILL.md`（同步测试门禁与 `wait-*.sh`，保留当前项目的旧 spec 审查门禁机制，修正 `release/SKILL.md` 包名）
+- [X] T020 [P] [US4] 更新 `.dsh/skills/real-device-test/SKILL.md`、`references/cases.md`、`references/pitfalls.md` 与 `docs/development.md`、`docs/i18n.md`、`docs/known-risks.md`（按 `data-model.md` 第 4 节单一归属映射清除失效引用并同步清单）
 
 ---
 
