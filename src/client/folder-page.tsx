@@ -38,6 +38,13 @@ import { ungroupedOf, validateFolders } from '../folders.ts';
 import type { SkillItem, SkillsPayload } from './api.ts';
 import { FolderCard, folderDropId } from './folder-card.tsx';
 import { coerceFolders, type FolderPageInjected } from './folder-form.ts';
+import {
+  allFoldersCollapsed,
+  collapsedAfterRemoval,
+  effectiveFolderCollapsed,
+  filterSkillNames,
+  toggleAllFoldersCollapsed,
+} from './folder-view.ts';
 import type { NS } from './locales.ts';
 import { SkillChip } from './skill-chip.tsx';
 import {
@@ -144,65 +151,13 @@ function useSkills(load: FolderPageInjectedWithLoader['loadSkills']) {
   return { state, retry };
 }
 
-/** 按名称或描述筛选技能名。 */
-function matchesFilter(name: string, description: string, filter: string): boolean {
-  const needle = filter.trim().toLowerCase();
-  if (needle === '') return true;
-  return name.toLowerCase().includes(needle) || description.toLowerCase().includes(needle);
-}
-
-/** 返回名称或描述匹配当前筛选词的技能，保持原顺序。 */
-export function filterSkillNames(
-  names: readonly string[],
-  descriptions: ReadonlyMap<string, string>,
-  filter: string,
-): string[] {
-  return names.filter((name) => matchesFilter(name, descriptions.get(name) ?? '', filter));
-}
-
-/** 删除文件夹后调整折叠下标，让状态继续属于原文件夹。 */
-export function collapsedAfterRemoval(
-  collapsed: ReadonlySet<number>,
-  removedIndex: number,
-): Set<number> {
-  const result = new Set<number>();
-  for (const index of collapsed) {
-    if (index === removedIndex) continue;
-    result.add(index > removedIndex ? index - 1 : index);
-  }
-  return result;
-}
-
-/** 筛选时临时展开有匹配项的文件夹，清除后恢复原折叠状态。 */
-export function effectiveFolderCollapsed(
-  collapsed: boolean,
-  filterActive: boolean,
-  visibleCount: number,
-): boolean {
-  return collapsed && (!filterActive || visibleCount === 0);
-}
-
-/** 判断全部文件夹是否都处于折叠状态。 */
-export function allFoldersCollapsed(folderCount: number, collapsed: ReadonlySet<number>): boolean {
-  if (folderCount <= 0) return false;
-  for (let index = 0; index < folderCount; index += 1) {
-    if (!collapsed.has(index)) return false;
-  }
-  return true;
-}
-
-/** 切换全部文件夹的折叠与展开：全部已折叠时展开，否则全部折叠。 */
-export function toggleAllFoldersCollapsed(
-  folderCount: number,
-  collapsed: ReadonlySet<number>,
-): Set<number> {
-  if (allFoldersCollapsed(folderCount, collapsed)) return new Set();
-  const next = new Set<number>();
-  for (let index = 0; index < folderCount; index += 1) {
-    next.add(index);
-  }
-  return next;
-}
+export {
+  allFoldersCollapsed,
+  collapsedAfterRemoval,
+  effectiveFolderCollapsed,
+  filterSkillNames,
+  toggleAllFoldersCollapsed,
+};
 
 /** 未分组区域为空时的提示：列表未就绪时不下「全部已分组」的结论。 */
 function ungroupedEmptyText(
