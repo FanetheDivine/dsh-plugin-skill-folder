@@ -3,7 +3,6 @@
  * 导出 SkillChip、其 props 与菜单项构造函数 moveMenuEntries。
  */
 
-import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import {
   IconChevronDownOutlineRegular,
   IconDragHandleOutlineRegular,
@@ -12,6 +11,7 @@ import {
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client';
 import { useDraggable } from '@dnd-kit/core';
 import { useState } from 'react';
+import { moveMenuEntries, moveSelectedId, moveTargetOf, UNGROUPED_ID } from './folder-view.ts';
 import type { NS } from './locales.ts';
 import {
   chipNameStyle,
@@ -23,58 +23,7 @@ import {
   moveTriggerStyle,
 } from './styles.ts';
 
-/** 菜单中「未分组」项的 id。 */
-export const UNGROUPED_ID = 'ungrouped';
-
-/** 文件夹菜单项 id 的前缀，后接文件夹下标，避免与任意文件夹名冲突。 */
-const FOLDER_ID_PREFIX = 'folder:';
-
-/**
- * 构造「移动到」菜单项：标题、未分组、分隔线与全部文件夹。
- * @param folders - 全部文件夹名。
- * @param t - 字典。
- * @returns 菜单数据行。
- */
-export function moveMenuEntries(
-  folders: readonly string[],
-  t: TranslateNS<typeof NS>,
-): MenuEntry[] {
-  const entries: MenuEntry[] = [
-    { type: 'label', id: 'move-label', text: t('skill.move') },
-    { id: UNGROUPED_ID, label: t('skill.moveToUngrouped') },
-  ];
-  if (folders.length > 0) entries.push({ type: 'separator', id: 'move-separator' });
-  folders.forEach((folder, index) => {
-    entries.push({
-      id: `${FOLDER_ID_PREFIX}${String(index)}`,
-      label: folder === '' ? t('skill.untitledFolder') : folder,
-    });
-  });
-  return entries;
-}
-
-/**
- * 把菜单项 id 还原为目标文件夹。
- * @param id - 被选中的菜单项 id。
- * @param folders - 全部文件夹名。
- * @returns 文件夹名，未分组为 null，无法识别时为 undefined。
- */
-export function moveTargetOf(id: string, folders: readonly string[]): string | null | undefined {
-  if (id === UNGROUPED_ID) return null;
-  if (!id.startsWith(FOLDER_ID_PREFIX)) return undefined;
-  return folders[Number(id.slice(FOLDER_ID_PREFIX.length))];
-}
-
-/**
- * 计算当前归属对应的菜单项 id。
- * @param folder - 当前所属文件夹名，未分组为 null。
- * @param folders - 全部文件夹名。
- * @returns 菜单项 id。
- */
-export function moveSelectedId(folder: string | null, folders: readonly string[]): string {
-  const index = folder === null ? -1 : folders.indexOf(folder);
-  return index < 0 ? UNGROUPED_ID : `${FOLDER_ID_PREFIX}${String(index)}`;
-}
+export { moveMenuEntries, moveSelectedId, moveTargetOf, UNGROUPED_ID };
 
 /** 技能条目 props。 */
 export interface SkillChipProps {

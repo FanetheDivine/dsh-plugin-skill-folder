@@ -2,7 +2,7 @@
 import type { SettingsFormScope } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import { describe, expect, it } from 'vitest';
 
-import { type FolderFields, FolderForm } from '../src/client/folder-form.ts';
+import { coerceFolders, type FolderFields, FolderForm } from '../src/client/folder-form.ts';
 import { makeConfigFormScope } from './helpers.ts';
 
 /** 宿主快照里的初始值。 */
@@ -271,5 +271,52 @@ describe('始终分组开关', () => {
     form.edit('alwaysGroup', 'yes');
     expect(draftOf(form).state.alwaysGroup.invalid).toBe(true);
     expect(draftOf(form).state.invalid).toBe(true);
+  });
+});
+
+describe('边界与宿主同步', () => {
+  it('coerceFolders 丢弃非对象元素并对缺省字段回落默认值', () => {
+    expect(coerceFolders(null)).toEqual([]);
+    expect(coerceFolders('invalid')).toEqual([]);
+    expect(
+      coerceFolders([
+        null,
+        [],
+        'str',
+        { name: 'ok', description: 123, skills: ['s1', 99, null] },
+        { name: 42 },
+      ]),
+    ).toEqual([
+      { name: 'ok', description: '', skills: ['s1'] },
+      { name: '', description: '', skills: [] },
+    ]);
+  });
+
+  it('整数草稿含小数或空白字符串按规则解析与拦截', async () => {
+    const { fake, form } = setup();
+    form.edit('defaultLimit', '3.5');
+    expect(draftOf(form).state.defaultLimit.invalid).toBe(true);
+    await form.save();
+    expect(fake.writes).toEqual([]);
+
+    form.edit('defaultLimit', '   ');
+    expect(draftOf(form).state.defaultLimit.invalid).toBe(false);
+    await form.save();
+    expect(fake.writes[0]).toEqual([{ op: 'unset', path: ['defaultLimit'] }]);
+  });
+
+  it('宿主推送新快照时草稿与可用性随之更新', () => {
+    const { fake, form } = setup();
+    fake.publish({
+      value: {
+        folders: [{ name: 'new-f', description: '新', skills: [] }],
+        defaultLimit: 12,
+        descriptionMaxLength: 500,
+        alwaysGroup: true,
+      },
+    });
+    expect(form.draftFolders()).toEqual([{ name: 'new-f', description: '新', skills: [] }]);
+    expect(draftOf(form).state.defaultLimit.text).toBe('12');
+    expect(draftOf(form).state.alwaysGroup.text).toBe('true');
   });
 });

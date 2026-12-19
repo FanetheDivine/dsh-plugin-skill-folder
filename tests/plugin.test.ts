@@ -2,8 +2,20 @@
 import { describe, expect, it } from 'vitest';
 import { PLUGIN_LABEL } from '../src/constants.ts';
 import { apply, inject, name } from '../src/index.ts';
+import { isRecord } from '../src/utils.ts';
 import { volatile } from './helpers.ts';
 import { makePluginCtx } from './support/plugin-ctx.ts';
+
+describe('isRecord', () => {
+  it('只接受非 null 非数组的普通对象', () => {
+    expect(isRecord({})).toBe(true);
+    expect(isRecord({ a: 1 })).toBe(true);
+    expect(isRecord(Object.create(null))).toBe(true);
+    for (const value of [null, undefined, [], ['a'], 'str', 42, true, () => undefined]) {
+      expect(isRecord(value)).toBe(false);
+    }
+  });
+});
 
 describe('模块契约', () => {
   it('导出 name / inject / apply', () => {

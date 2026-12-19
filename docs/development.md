@@ -7,7 +7,7 @@
 
 ```yaml
 - insert:
-    - id: dsh-plugin-template-dev
+    - id: dsh-plugin-skill-folder-dev
       name: file:///<repo>/dist/index.mjs
 ```
 
@@ -62,16 +62,18 @@
 | --- | --- |
 | `pnpm dev` | 监听并构建 |
 | `pnpm build` | 打包、生成类型声明并运行 `test:dist` |
+| `pnpm build:types` | 生成 `dist/` 类型声明文件 |
 | `pnpm check` | 依次运行类型检查、lint 和 `test:code` |
+| `pnpm run full-check` | 依次运行 `check` 与 `build`（含 `test:dist`，与 CI 一致） |
 | `pnpm typecheck` | 类型检查 |
 | `pnpm lint` | biome 检查 |
 | `pnpm lint:fix` | biome 检查并自动修复 |
 | `pnpm format` | biome 格式化 |
 | `pnpm test:code` | 只运行源码测试 |
 | `pnpm test:dist` | 只运行产物测试，要求 `dist` 新鲜 |
-| `pnpm run release` | 检查并发布新版本 |
+| `pnpm run release` | 格式化、运行 `full-check` 并发布新版本 |
 
-代码质量门禁是 `pnpm check`；`test:code` 与 `test:dist` 用于局部验证。
+日常本地快速验证用 `pnpm check`；交付与合并门禁见[宪章](../.specify/constitution.md)原则 IV。`test:code` 与 `test:dist` 用于局部验证。
 
 ## CI
 
@@ -91,34 +93,37 @@
 
 | 文件 | 覆盖内容 |
 | --- | --- |
-| `tests/plugin.test.ts` | `apply` 接线、目录折叠、检索工具注册、路由、热更新与始终分组 |
+| `tests/plugin.test.ts` | `isRecord`、`apply` 接线、目录折叠、检索工具注册、路由、热更新与始终分组 |
 | `tests/config.test.ts` | 配置默认值、文件夹规则、数值范围、未知键与实时读取 |
 | `tests/folders.test.ts` | 文件夹名称规则、成员唯一、查找与未分组集合 |
 | `tests/skills.test.ts` | 模型可调用过滤、全局来源与路径判定、全局列表读取 |
 | `tests/search.test.ts` | 分词、排序、准确名称优先、分页、截断与按文件夹列出 |
+| `tests/search-tool.test.ts` | 工具参数与输出 schema 子集校验、参数解析边界 |
 | `tests/catalog.test.ts` | 目录折叠文本、项目级覆盖、空文件夹与保持原样 |
 | `tests/auto-group.test.ts` | 文件夹名匹配、前缀合并、成员下限、组名规则与结果比较 |
-| `tests/folder-form.test.ts` | 配置页草稿的格式化与解析、编辑、校验、保存与放弃 |
-| `tests/release-archive.test.mjs` | CHANGELOG 归档计划 |
-| `tests/client.test.ts` | 前端服务分组、字典键集、配置页注册与渲染 |
-| `tests/client-bundle.test.ts` | `dist/client.js` 的注册契约与导出（产物测试） |
-| `tests/package-pack.test.ts` | npm 包只含发布所需文件，含前端产物与元数据资源（产物测试） |
-| `tests/pack-report.test.ts` | `npm pack --json` 的数组与对象两种报告形状都能解析 |
-| `tests/metadata.test.ts` | 插件元数据的结构、键集、禁用字符与清单声明 |
-| `tests/dependency-versions.test.ts` | 直接与传递 `@deepseek-ai/*` 依赖单一版本解析、版本一致与 `minimumReleaseAgeExclude` 完整匹配 |
-| `tests/dist-freshness.test.ts` | 产物新鲜度判定的三种状态 |
-| `tests/worktree-extension.test.ts` | worktree 脚本的创建、复用与清理 |
-| `tests/sync-main.test.ts` | 主工作区 `main` 快进到 `origin/main`；`--prepare` 整理其他分支、未提交变更、未推送提交与 detached HEAD |
-| `tests/helpers.ts` | 模拟宿主与客户端 `ctx`，记录注册、事件监听与日志 |
-| `tests/support/primitives.ts` | 把平台组件包解析到源码，避开已发布产物内联的依赖 |
+| `tests/folder-form.test.ts` | 配置页草稿的格式化与解析、编辑、校验、保存、失败状态与放弃 |
+| `tests/client-logic.test.ts` | 移动菜单项转换、视图折叠筛选纯函数、`parseSkillsPayload` 与 `fetchSkills` 边界 |
+| `tests/package-pack.test.ts` | 最小发布防线：`npm pack --dry-run` 校验全量构建产物、exports 目标与进出包边界（产物测试） |
+| `tests/pack-report.test.ts` | `npm pack --json` 多形态报告解析与非法输入边界 |
+| `tests/dependency-versions.test.ts` | `@deepseek-ai/dsh-*` 依赖锁定版本、可选 `peerDependencies` 下界、锁文件单一解析与 `minimumReleaseAgeExclude` 校验 |
+| `tests/dist-freshness.test.ts` | 基于单一事实源派生全量构建产物的缺失与过期边界判定 |
+| `tests/helpers.ts` | 最小后端 `ctx` 桩、热重载引用与配置表单 scope 桩 |
+| `tests/support/plugin-ctx.ts` | 插件接线测试使用的可配置 `ctx` 模拟 |
+| `tests/support/dist-freshness.ts` | 从 `tsdown.config.ts` 与 `package.json` `exports` 动态派生全量构建产物清单 |
+| `tests/support/pack-report.ts` | 归一化 npm 11/12 的 `npm pack --json` 输出 |
+| `tests/support/primitives.ts` | 为 `folder-form.test.ts` 提供 `SettingsFormModel` 源码入口 |
 
-测试要求见[宪章](../.specify/constitution.md)原则 II。文案与元数据的规范见 [i18n.md](./i18n.md)。
+测试原则与分层硬约束见[宪章](../.specify/constitution.md)原则 II。文案与元数据的规范见 [i18n.md](./i18n.md)。
 
-vitest 拆成 `code` 与 `dist` 两个 project。产物测试读取 `dist`，由 `build` 末尾的 `test:dist` 执行；`test:code` 不读取 `dist`。产物缺失或早于构建输入时，产物测试失败并提示运行 `pnpm build`。
+测试分层：
+
+- `pnpm test:code`：纯 Node 环境下的插件函数输入输出与边界单元测试，以及 `@deepseek-ai/dsh-*` 依赖版本锁定校验。
+- `pnpm test:dist`：由 `build` 末尾执行，校验 `npm pack` 进出包清单与全量产物新鲜度。
+- 四重隔离实机端到端测试：验证宿主装载、真实对话工具调用、前端展示与交互、控制台零报错，流程见 [real-device-test](../.dsh/skills/real-device-test/SKILL.md)。
 
 纯文档流程变更不新增测试文件时，仍须运行质量门禁。专项验收步骤记录在对应 spec 的 `quickstart.md`。
 
-浏览器用例由仓库内的 `playwright` 驱动无头 Chrome。`vitest.config.ts` 把 `@deepseek-ai/dsh-client-ui-primitives` 指向包的源码：已发布的 `lib` 内联了 shiki、katex 等未声明的依赖，源码只依赖 react、clsx 与 `dsh-client-store`。
+浏览器用例由仓库内的 `playwright` 驱动无头 Chrome。`vitest.config.ts` 把 `@deepseek-ai/dsh-client-ui-primitives` 指向 `tests/support/primitives.ts` 导出 `SettingsFormModel` 源码：已发布的 `lib` 内联了 shiki、katex 等未声明的依赖，源码只依赖 react、clsx 与 `dsh-client-store`。
 
 ## Spec Kit 流程
 
@@ -158,11 +163,9 @@ DSH 从 `.dsh/skills/` 加载 `speckit-*` skill，在对话框输入 `/` 调用�
 - [speckit-implement](../.dsh/skills/speckit-implement/SKILL.md)：实现前复核与新未决项处理。
 - [speckit-intake](../.dsh/skills/speckit-intake/SKILL.md)：issue 记录、判定与分流。
 
-## 维护 worktree 脚本
+## 维护 worktree 与轮询脚本
 
-worktree 脚本在 `.specify/scripts/`，配置在 `.specify/worktree-config.yml`。
-
-脚本行为由 `tests/worktree-extension.test.ts` 与 `tests/sync-main.test.ts` 覆盖。
+worktree 与 CI 轮询脚本在 `.specify/scripts/`，配置在 `.specify/worktree-config.yml`。输出规范见[宪章](../.specify/constitution.md)原则 VII。
 
 - `spec-number-lib.sh`：编号解析与同号分支匹配。
 - `check-spec-number.sh`：交付前的编号唯一性校验。
@@ -170,6 +173,9 @@ worktree 脚本在 `.specify/scripts/`，配置在 `.specify/worktree-config.yml
 - `sync-main.sh`：主工作区 `main` 同步。
 - `sync-baseline.sh`：把 `origin/main` 合入当前分支。
 - `finish-worktree.sh`：清理 worktree 与分支。
+- `wait-pr-checks.sh`：克制输出等待 PR CI 检查完成或快速失败。
+- `wait-pr-merge.sh`：克制输出等待 PR 合并、关闭、冲突或评审反馈。
+- `wait-ci-run.sh`：克制输出等待 GitHub Actions workflow run 完成。
 
 ## 文件地图
 
@@ -193,6 +199,7 @@ src/
     ├── index.ts            # 浏览器入口：注册字典与插件行配置页
     ├── api.ts              # 全局技能列表的读取与解析
     ├── folder-form.ts      # 配置页草稿模型与行键常量
+    ├── folder-view.ts      # 视图筛选、折叠状态与移动菜单纯逻辑函数
     ├── folder-page.tsx     # 配置页视图与拖拽上下文
     ├── folder-card.tsx     # 文件夹卡片与放置区
     ├── skill-chip.tsx      # 可拖拽技能条目与「移动到」菜单
@@ -210,11 +217,13 @@ changelogs/                 # 各版本的 CHANGELOG 归档
 docs/                       # 开发者文档
 specs/<NNN>-<name>/         # 每个需求的 spec、plan、tasks 与 issues.md
 .dsh/skills/
+├── real-device-test/       # 四重隔离实机端到端测试 skill 与脚本
+├── release/                # 发版 skill
 └── speckit-*/              # Spec Kit 流程 skill
 .specify/
 ├── constitution.md         # 项目宪章
 ├── worktree-config.yml     # worktree 配置
 ├── templates/              # Spec Kit 产物模板与审查区块
-└── scripts/                # worktree 脚本
+└── scripts/                # worktree 与 CI 轮询脚本
 .github/workflows/ci.yml    # CI：check（Node 24）与打 tag 时 publish
 ```
