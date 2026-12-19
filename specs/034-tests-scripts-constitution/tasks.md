@@ -8,9 +8,9 @@
 
 ## Phase 1: Setup & Foundational（依赖与构建单一事实源）
 
-- [ ] T001 更新 `package.json`：添加 `"yaml": "^2.9.1"` 到 `devDependencies`，将 `scripts.release` 改为 `pnpm format && pnpm run full-check && npm version patch && node scripts/release-archive.mjs && git push && git push --tags`，运行 `pnpm install` 更新 `pnpm-lock.yaml`
-- [ ] T002 [P] 更新 `tsdown.config.ts`：导出 `HOST_ENTRIES` 与 `CLIENT_BUNDLE_FILES` 并用于 `entry: { ...HOST_ENTRIES }`
-- [ ] T003 [P] 更新 `vitest.config.ts`：`DIST_TESTS` 仅保留 `['tests/package-pack.test.ts']`，在 `test` 中启用 `clearMocks: true` 与 `restoreMocks: true`
+- [X] T001 更新 `package.json`：添加 `"yaml": "^2.9.1"` 到 `devDependencies`，将 `scripts.release` 改为 `pnpm format && pnpm run full-check && npm version patch && node scripts/release-archive.mjs && git push && git push --tags`，运行 `pnpm install` 更新 `pnpm-lock.yaml`
+- [X] T002 [P] 更新 `tsdown.config.ts`：导出 `HOST_ENTRIES` 与 `CLIENT_BUNDLE_FILES` 并用于 `entry: { ...HOST_ENTRIES }`
+- [X] T003 [P] 更新 `vitest.config.ts`：`DIST_TESTS` 仅保留 `['tests/package-pack.test.ts']`，在 `test` 中启用 `clearMocks: true` 与 `restoreMocks: true`
 
 ---
 
