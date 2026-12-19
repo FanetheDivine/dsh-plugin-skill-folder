@@ -28,9 +28,9 @@
 
 ## Phase 3: User Story 2 - 落地克制输出轮询脚本 (Priority: P1)
 
-- [ ] T011 [P] [US2] 新建 `.specify/scripts/wait-pr-checks.sh`，遵循 `data-model.md` 的 `PollingScriptConfig.interval`、`PollingScriptConfig.maxErrors`、`PollingScriptConfig.ghBin` 与 `PollingScriptConfig.signature` 契约
-- [ ] T012 [P] [US2] 新建 `.specify/scripts/wait-pr-merge.sh`，遵循 `data-model.md` 的 `PollingScriptConfig` 契约
-- [ ] T013 [P] [US2] 新建 `.specify/scripts/wait-ci-run.sh`，遵循 `data-model.md` 的 `PollingScriptConfig` 契约
+- [X] T011 [P] [US2] 新建 `.specify/scripts/wait-pr-checks.sh`，遵循 `data-model.md` 的 `PollingScriptConfig.interval`、`PollingScriptConfig.maxErrors`、`PollingScriptConfig.ghBin` 与 `PollingScriptConfig.signature` 契约
+- [X] T012 [P] [US2] 新建 `.specify/scripts/wait-pr-merge.sh`，遵循 `data-model.md` 的 `PollingScriptConfig` 契约
+- [X] T013 [P] [US2] 新建 `.specify/scripts/wait-ci-run.sh`，遵循 `data-model.md` 的 `PollingScriptConfig` 契约
 
 ---
 
