@@ -53,5 +53,5 @@
 
 ## Phase 6: Polish & Final Verification（收尾验收）
 
-- [ ] T021 更新 `CHANGELOG.md` 在 `## Unreleased` 下补充本次迁移与优化条目
-- [ ] T022 运行 `pnpm format && pnpm run full-check` 验证退出码 0，并运行非 TTY 轮询脚本模拟验证与四重隔离 DSH 实机端到端验证
+- [X] T021 更新 `CHANGELOG.md` 在 `## Unreleased` 下补充本次迁移与优化条目
+- [X] T022 运行 `pnpm format && pnpm run full-check` 验证退出码 0，并运行非 TTY 轮询脚本模拟验证与四重隔离 DSH 实机端到端验证
