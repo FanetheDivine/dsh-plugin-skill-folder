@@ -36,10 +36,10 @@
 
 ## Phase 4: User Story 3 - 重构实机测试脚本为四重隔离 (Priority: P1)
 
-- [ ] T014 [US3] 重构 `.dsh/skills/real-device-test/scripts/setup-env.sh`：遵循 `data-model.md` 的 `IsolatedHostCache.root`、`IsolatedRun.dshHome`、`IsolatedRun.workspace` 约束，支持 `--export`、安装锁定同版本独立 `@deepseek-ai/dsh`、预置隔离全局技能与样本工作区、日志写入隔离文件
-- [ ] T015 [P] [US3] 重构 `.dsh/skills/real-device-test/scripts/register-workspace.mjs`（校验 `IsolatedRun.dshHome` 与 `IsolatedRun.workspace` 隔离性）并新建 `.dsh/skills/real-device-test/scripts/gui-down.sh`（校验 `IsolatedRun.dshHome` 并按 `IsolatedRun.guiPid` 停止进程树）
-- [ ] T016 [US3] 重构 `.dsh/skills/real-device-test/scripts/gui-up.sh`：校验 `IsolatedRun.dshHome` 与 `RDT_DSH_PKG`，通过 Node `spawn` 启动隔离 `dsh` 入口并记录真实 PID 到 `IsolatedRun.guiPid`，跨平台端口探测、ANSI 剥离与失败清理
-- [ ] T017 [P] [US3] 重构 `.dsh/skills/real-device-test/scripts/mock-provider.mjs`、`run-test.mjs`（强制 `RDT_DSH_PKG` 与 `IsolatedRun.workspace`、修复 `catch` 句柄清理、保留 `A1` 与 `B0`–`B9`）与 `browser-test.mjs`（隔离校验、保留 `C1`–`C7`、增加 `C8` 控制台零报错断言）
+- [X] T014 [US3] 重构 `.dsh/skills/real-device-test/scripts/setup-env.sh`：遵循 `data-model.md` 的 `IsolatedHostCache.root`、`IsolatedRun.dshHome`、`IsolatedRun.workspace` 约束，支持 `--export`、安装锁定同版本独立 `@deepseek-ai/dsh`、预置隔离全局技能与样本工作区、日志写入隔离文件
+- [X] T015 [P] [US3] 重构 `.dsh/skills/real-device-test/scripts/register-workspace.mjs`（校验 `IsolatedRun.dshHome` 与 `IsolatedRun.workspace` 隔离性）并新建 `.dsh/skills/real-device-test/scripts/gui-down.sh`（校验 `IsolatedRun.dshHome` 并按 `IsolatedRun.guiPid` 停止进程树）
+- [X] T016 [US3] 重构 `.dsh/skills/real-device-test/scripts/gui-up.sh`：校验 `IsolatedRun.dshHome` 与 `RDT_DSH_PKG`，通过 Node `spawn` 启动隔离 `dsh` 入口并记录真实 PID 到 `IsolatedRun.guiPid`，跨平台端口探测、ANSI 剥离与失败清理
+- [X] T017 [P] [US3] 重构 `.dsh/skills/real-device-test/scripts/mock-provider.mjs`、`run-test.mjs`（强制 `RDT_DSH_PKG` 与 `IsolatedRun.workspace`、修复 `catch` 句柄清理、保留 `A1` 与 `B0`–`B9`）与 `browser-test.mjs`（隔离校验、保留 `C1`–`C7`、增加 `C8` 控制台零报错断言）
 
 ---
 

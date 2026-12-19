@@ -1,18 +1,42 @@
-// 实机测试浏览器驱动：用 Playwright 驱动无头 Chrome 打开 GUI，执行插件页与技能文件夹配置页流程。
-// 用法：在仓库目录运行 node browser-test.mjs；RDT_REPO 必填，RDT_GUI_URL 由 gui-up.sh 导出。
-// env：RDT_HEADLESS=0 显示浏览器；RDT_SHOTS 截图目录，默认 profile 目录下的 shots。
+// 实机测试浏览器驱动：用 Playwright 驱动无头 Chrome 打开隔离 GUI，执行插件页、技能文件夹配置页流程与控制台零报错检查。
+// 用法：在仓库目录运行 node .dsh/skills/real-device-test/scripts/browser-test.mjs
+// env：DSH_HOME、RDT_REPO、RDT_WORKSPACE、RDT_PROFILE_DIR、RDT_GUI_URL 必填（由 setup-env.sh 与 gui-up.sh 导出）。
 // 结果写入 browser-results.json，全部通过时退出码为 0。
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const root = process.env.RDT_PROFILE_DIR ?? dirname(fileURLToPath(import.meta.url));
 const url = process.env.RDT_GUI_URL;
-if (!url) throw new Error('RDT_GUI_URL 必填：先 eval $(bash gui-up.sh <profile名>)');
+if (!url) throw new Error('RDT_GUI_URL 必填：先 eval "$(bash gui-up.sh <profile名>)"');
 const REPO = process.env.RDT_REPO;
 if (!REPO) throw new Error('RDT_REPO 必填：插件仓库绝对路径');
+const WORKSPACE = process.env.RDT_WORKSPACE;
+if (!WORKSPACE) throw new Error('RDT_WORKSPACE 必填：独立测试工作区路径（禁止指向插件仓库）');
+const DSH_HOME = process.env.DSH_HOME;
+if (!DSH_HOME) throw new Error('DSH_HOME 必填：隔离 DSH_HOME 路径');
+
+/** 规范化路径用于重叠比较。 */
+function normalizePath(target) {
+  const normalized = resolve(target).replace(/\\+/g, '/').replace(/\/+$/, '');
+  return process.platform === 'win32' ? normalized.toLowerCase() : normalized;
+}
+
+/** 判断两个目录是否存在包含或相等关系。 */
+function overlaps(a, b) {
+  return a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
+}
+
+if (overlaps(normalizePath(DSH_HOME), normalizePath(join(homedir(), '.dsh')))) {
+  throw new Error(`隔离校验失败：DSH_HOME (${DSH_HOME}) 不得与用户 ~/.dsh 重叠`);
+}
+if (overlaps(normalizePath(WORKSPACE), normalizePath(REPO))) {
+  throw new Error(`隔离校验失败：RDT_WORKSPACE (${WORKSPACE}) 严禁与插件仓库 (${REPO}) 重叠`);
+}
+
 const PLUGIN = JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')).name;
 /** 插件在界面上的显示名：宿主优先显示元数据标题，缺失时回落包名。 */
 const DISPLAY_NAMES = [
@@ -50,6 +74,8 @@ const LABELS = {
 };
 
 const results = [];
+const consoleErrors = [];
+const pageErrors = [];
 
 /** 运行一条用例并记录结果。 */
 async function check(label, fn) {
@@ -134,6 +160,12 @@ const browser = await chromium.launch({
 const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
 const page = await context.newPage();
 page.setDefaultTimeout(20000);
+page.on('console', (msg) => {
+  if (msg.type() === 'error') consoleErrors.push(msg.text());
+});
+page.on('pageerror', (err) => {
+  pageErrors.push(err?.stack ?? String(err));
+});
 
 try {
   const resp = await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -320,6 +352,18 @@ try {
       .locator(`[data-ungrouped] [data-skill-chip="${moved.skill}"]`)
       .waitFor({ state: 'visible', timeout: 5000 });
     return { skill: moved.skill, selected };
+  });
+
+  await check('C8 浏览器控制台与页面零报错', async () => {
+    if (consoleErrors.length > 0 || pageErrors.length > 0) {
+      throw new Error(
+        `控制台报错 ${consoleErrors.length} 条，pageerror ${pageErrors.length} 条：${[
+          ...consoleErrors,
+          ...pageErrors,
+        ].join(' | ')}`,
+      );
+    }
+    return { consoleErrors: 0, pageErrors: 0 };
   });
 } catch (e) {
   console.error(e);
