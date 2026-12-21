@@ -11,6 +11,7 @@ import {
   moveMenuEntries,
   moveSelectedId,
   moveTargetOf,
+  skillTooltipText,
   toggleAllFoldersCollapsed,
   UNGROUPED_ID,
 } from '../src/client/folder-view.ts';
@@ -116,6 +117,14 @@ describe('视图折叠与筛选纯函数', () => {
     expect([...toggleAllFoldersCollapsed(2, new Set([0]))]).toEqual([0, 1]);
     expect([...toggleAllFoldersCollapsed(2, new Set([0, 1]))]).toEqual([]);
     expect([...toggleAllFoldersCollapsed(0, new Set())]).toEqual([]);
+  });
+
+  it('skillTooltipText 优先展示缺失提示，并裁剪描述空白或忽略空描述', () => {
+    expect(skillTooltipText('  Manage docs  ', false, 'missing')).toBe('Manage docs');
+    expect(skillTooltipText('   ', false, 'missing')).toBeUndefined();
+    expect(skillTooltipText(undefined, false, 'missing')).toBeUndefined();
+    expect(skillTooltipText('Manage docs', true, 'missing')).toBe('missing');
+    expect(skillTooltipText(undefined, true, 'missing')).toBe('missing');
   });
 });
 

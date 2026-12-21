@@ -21,9 +21,9 @@ description: "Task list for aligning the skill-folder config page UI with DSH na
 
 **Purpose**: 建立符合 DSH 原生设计系统的作用域样式表和纯视图辅助函数，作为所有界面重构的公共基础。
 
-- [ ] T001 [P] Add unit tests for `skillTooltipText` boundary cases (`missing=true`, empty/whitespace/trimmed description) in `tests/client-logic.test.ts`
-- [ ] T002 [P] Implement `skillTooltipText` pure helper in `src/client/folder-view.ts`
-- [ ] T003 Rebuild scoped DSH-aligned stylesheet `pageStyleText` (semantic surfaces `--dsw-alias-settings-card-*` / `--dsw-alias-bg-module-platform`, `--dsw-radius-*` corners, `font-weight: 500`, focus ring tokens, `@media (hover: hover)` hover isolation, native 5px scrollbar token inheritance, and responsive rules) in `src/client/styles.ts`
+- [X] T001 [P] Add unit tests for `skillTooltipText` boundary cases (`missing=true`, empty/whitespace/trimmed description) in `tests/client-logic.test.ts`
+- [X] T002 [P] Implement `skillTooltipText` pure helper in `src/client/folder-view.ts`
+- [X] T003 Rebuild scoped DSH-aligned stylesheet `pageStyleText` (semantic surfaces `--dsw-alias-settings-card-*` / `--dsw-alias-bg-module-platform`, `--dsw-radius-*` corners, `font-weight: 500`, focus ring tokens, `@media (hover: hover)` hover isolation, native 5px scrollbar token inheritance, and responsive rules) in `src/client/styles.ts`
 
 **Checkpoint**: 纯视图函数单测通过，作用域样式表就绪。
 
