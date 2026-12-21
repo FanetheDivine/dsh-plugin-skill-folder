@@ -23,11 +23,11 @@
 
 **Independent Test**: 11 个 `speckit-*` 技能目录与模板 `be1267f` diff 为空，`.dsh/skills/speckit-checklist/` 不存在，`real-device-test` 与 `release` 保留本插件测试与包名。
 
-- [ ] T005 [US1] 删除 `.dsh/skills/speckit-checklist/SKILL.md` 及目录
-- [ ] T006 [P] [US1] 按模板版本覆盖 `.dsh/skills/speckit-analyze/SKILL.md`、`.dsh/skills/speckit-clarify/SKILL.md`、`.dsh/skills/speckit-constitution/SKILL.md` 与 `.dsh/skills/speckit-converge/SKILL.md`
-- [ ] T007 [P] [US1] 按模板版本覆盖 `.dsh/skills/speckit-implement/SKILL.md`、`.dsh/skills/speckit-intake/SKILL.md`、`.dsh/skills/speckit-plan/SKILL.md` 与 `.dsh/skills/speckit-specify/SKILL.md`
-- [ ] T008 [P] [US1] 按模板版本覆盖 `.dsh/skills/speckit-tasks/SKILL.md`、`.dsh/skills/speckit-worktree-create/SKILL.md` 与 `.dsh/skills/speckit-worktree-finish/SKILL.md`
-- [ ] T009 [US1] 核对 `.dsh/skills/real-device-test/` 与 `.dsh/skills/release/SKILL.md` 保留本插件 `skill_search` 用例与 `dsh-plugin-skill-folder` 包名
+- [X] T005 [US1] 删除 `.dsh/skills/speckit-checklist/SKILL.md` 及目录
+- [X] T006 [P] [US1] 按模板版本覆盖 `.dsh/skills/speckit-analyze/SKILL.md`、`.dsh/skills/speckit-clarify/SKILL.md`、`.dsh/skills/speckit-constitution/SKILL.md` 与 `.dsh/skills/speckit-converge/SKILL.md`
+- [X] T007 [P] [US1] 按模板版本覆盖 `.dsh/skills/speckit-implement/SKILL.md`、`.dsh/skills/speckit-intake/SKILL.md`、`.dsh/skills/speckit-plan/SKILL.md` 与 `.dsh/skills/speckit-specify/SKILL.md`
+- [X] T008 [P] [US1] 按模板版本覆盖 `.dsh/skills/speckit-tasks/SKILL.md`、`.dsh/skills/speckit-worktree-create/SKILL.md` 与 `.dsh/skills/speckit-worktree-finish/SKILL.md`
+- [X] T009 [US1] 核对 `.dsh/skills/real-device-test/` 与 `.dsh/skills/release/SKILL.md` 保留本插件 `skill_search` 用例与 `dsh-plugin-skill-folder` 包名
 
 ---
 
