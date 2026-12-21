@@ -100,7 +100,7 @@ export function FolderCard(props: FolderCardProps) {
       className="sf-folder-card"
       data-drop-over={isOver ? 'true' : undefined}
       data-folder-card={folder.name}
-      aria-label={folder.name || t('folder.name')}
+      aria-label={folder.name || t('skill.untitledFolder')}
     >
       <div className="sf-card-head">
         <div className="sf-card-head-row">
