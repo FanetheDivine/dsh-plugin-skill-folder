@@ -1,11 +1,13 @@
 /**
- * 文件夹卡片：名称与简介输入、成员列表、放置区与删除按钮。
+ * 文件夹卡片：轻量行内编辑名称与简介、成员列表、放置区与危险删除图标按钮。
  * 导出 FolderCard、folderDropId 与其 props。
  */
 
 import {
   IconChevronDownOutlineRegular,
   IconTrashOutlineRegular,
+  Tag,
+  Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client';
 import { useDroppable } from '@dnd-kit/core';
@@ -16,24 +18,6 @@ import { MAX_FOLDER_NAME_LENGTH } from '../constants.ts';
 import type { FolderError } from '../folders.ts';
 import type { NS } from './locales.ts';
 import { SkillChip } from './skill-chip.tsx';
-import {
-  badgeStyle,
-  cardActionsStyle,
-  cardBodyStyle,
-  cardHeaderStyle,
-  collapseIconStyle,
-  errorStyle,
-  folderCardActiveStyle,
-  folderCardStyle,
-  folderNameInputStyle,
-  hintStyle,
-  iconButtonStyle,
-  inputStyle,
-  invalidInputStyle,
-  memberBodyStyle,
-  memberScrollStyle,
-  textButtonStyle,
-} from './styles.ts';
 
 /** 文件夹放置区的 id：用下标，名称编辑时保持稳定。 */
 export function folderDropId(index: number): string {
@@ -101,88 +85,88 @@ export function FolderCard(props: FolderCardProps) {
     disabled: props.disabled,
   });
   const nameMessage = nameError(props.errors, t);
+  const collapseLabel = t(props.collapsed ? 'folder.expand' : 'folder.collapse', {
+    name: folder.name || t('folder.name'),
+  });
+  const memberCountLabel = props.filterActive
+    ? t('folder.visibleMembers', {
+        visible: String(props.visibleSkills.length),
+        total: String(folder.skills.length),
+      })
+    : t('folder.members', { count: String(folder.skills.length) });
   return (
     <section
       ref={setNodeRef}
-      style={isOver ? folderCardActiveStyle : folderCardStyle}
+      className="sf-folder-card"
+      data-drop-over={isOver ? 'true' : undefined}
       data-folder-card={folder.name}
-      aria-label={folder.name}
+      aria-label={folder.name || t('skill.untitledFolder')}
     >
-      <div style={cardBodyStyle}>
-        <div style={cardHeaderStyle}>
-          <button
-            type="button"
-            style={iconButtonStyle}
-            data-folder-collapse={folder.name}
-            aria-label={t(props.collapsed ? 'folder.expand' : 'folder.collapse', {
-              name: folder.name || t('folder.name'),
-            })}
-            aria-expanded={!props.collapsed}
-            aria-controls={`${id}-members`}
-            onClick={() => {
-              props.onToggle(index);
-            }}
-          >
-            <span
-              aria-hidden="true"
-              style={{
-                ...collapseIconStyle,
-                transform: props.collapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
+      <div className="sf-card-head">
+        <div className="sf-card-head-row">
+          <Tooltip portal side="top" delayMs={300} label={collapseLabel}>
+            <button
+              type="button"
+              className="sf-icon-btn"
+              data-folder-collapse={folder.name}
+              aria-label={collapseLabel}
+              aria-expanded={!props.collapsed}
+              aria-controls={`${id}-members`}
+              onClick={() => {
+                props.onToggle(index);
               }}
             >
-              <IconChevronDownOutlineRegular size={14} />
-            </span>
-          </button>
+              <span
+                aria-hidden="true"
+                className="sf-collapse-icon"
+                style={{ transform: props.collapsed ? 'rotate(-90deg)' : 'rotate(0deg)' }}
+              >
+                <IconChevronDownOutlineRegular size={14} />
+              </span>
+            </button>
+          </Tooltip>
           <input
             id={`${id}-name`}
+            className="sf-inline-input sf-folder-name"
             data-folder-name-index={index}
+            data-empty={folder.name.trim() === '' ? 'true' : undefined}
             aria-label={t('folder.name')}
             aria-invalid={nameMessage === undefined ? undefined : true}
             aria-errormessage={nameMessage === undefined ? undefined : `${id}-name-error`}
             placeholder={t('folder.namePlaceholder')}
-            style={
-              nameMessage === undefined
-                ? folderNameInputStyle
-                : { ...folderNameInputStyle, ...invalidInputStyle }
-            }
             value={folder.name}
             disabled={props.disabled}
             onChange={(event) => {
               props.onRename(index, event.target.value);
             }}
           />
-          <div style={cardActionsStyle}>
-            <span style={badgeStyle}>
-              {props.filterActive
-                ? t('folder.visibleMembers', {
-                    visible: String(props.visibleSkills.length),
-                    total: String(folder.skills.length),
-                  })
-                : t('folder.members', { count: String(folder.skills.length) })}
-            </span>
-            <button
-              type="button"
-              style={textButtonStyle}
-              data-folder-delete={folder.name}
-              disabled={props.disabled}
-              onClick={() => {
-                props.onRemove(index);
-              }}
-            >
-              <IconTrashOutlineRegular size={12} />
-              <span>{t('folder.delete')}</span>
-            </button>
+          <div className="sf-card-actions">
+            <Tag tone="neutral">{memberCountLabel}</Tag>
+            <Tooltip portal side="top" delayMs={300} label={t('folder.delete')}>
+              <button
+                type="button"
+                className="sf-icon-btn sf-icon-btn-danger"
+                data-folder-delete={folder.name}
+                aria-label={t('folder.delete')}
+                disabled={props.disabled}
+                onClick={() => {
+                  props.onRemove(index);
+                }}
+              >
+                <IconTrashOutlineRegular size={14} />
+              </button>
+            </Tooltip>
           </div>
         </div>
         {nameMessage === undefined ? null : (
-          <p id={`${id}-name-error`} style={errorStyle} role="alert">
+          <p id={`${id}-name-error`} className="sf-field-error" role="alert">
             {nameMessage}
           </p>
         )}
         <input
+          className="sf-inline-input sf-folder-desc"
           aria-label={t('folder.description')}
           placeholder={t('folder.descriptionPlaceholder')}
-          style={inputStyle}
           value={folder.description}
           disabled={props.disabled}
           onChange={(event) => {
@@ -192,15 +176,15 @@ export function FolderCard(props: FolderCardProps) {
       </div>
       <div
         id={`${id}-members`}
-        style={props.collapsed ? { ...memberScrollStyle, display: 'none' } : memberScrollStyle}
+        className="sf-member-scroll"
         data-folder-members={folder.name}
         hidden={props.collapsed}
       >
-        <div style={memberBodyStyle}>
+        <div className="sf-member-body">
           {folder.skills.length === 0 ? (
-            <span style={hintStyle}>{t('folder.empty')}</span>
+            <span className="sf-muted">{t('folder.empty')}</span>
           ) : props.visibleSkills.length === 0 ? (
-            <span style={hintStyle}>{t('folder.noMatches')}</span>
+            <span className="sf-muted">{t('folder.noMatches')}</span>
           ) : (
             props.visibleSkills.map((skill) => (
               <SkillChip

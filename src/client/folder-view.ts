@@ -121,3 +121,20 @@ export function toggleAllFoldersCollapsed(
   }
   return next;
 }
+
+/**
+ * 计算技能条目的提示气泡文案：缺失时优先展示缺失提示，否则裁剪描述空白。
+ * @param description - 技能描述。
+ * @param missing - 技能当前是否未找到。
+ * @param missingLabel - 缺失状态的本地化文案。
+ * @returns 非空提示文案，无可用信息时返回 undefined。
+ */
+export function skillTooltipText(
+  description: string | undefined,
+  missing: boolean,
+  missingLabel: string,
+): string | undefined {
+  if (missing) return missingLabel;
+  const trimmed = description?.trim() ?? '';
+  return trimmed === '' ? undefined : trimmed;
+}
