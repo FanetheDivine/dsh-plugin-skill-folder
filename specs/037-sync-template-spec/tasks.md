@@ -48,9 +48,9 @@
 
 **Independent Test**: `quickstart.md` 全部校验通过，`pnpm format && pnpm run full-check` 退出码为 0。
 
-- [ ] T012 [US3] 在 `CHANGELOG.md` 的 `## Unreleased` 下新增本次同步条目
-- [ ] T013 [US3] 按 `specs/037-sync-template-spec/quickstart.md` 执行模板一致性、旧引用清理与 Principle V 公开引用核查
-- [ ] T014 [US3] 运行 `pnpm format && pnpm run full-check` 并验证退出码为 0
+- [X] T012 [US3] 在 `CHANGELOG.md` 的 `## Unreleased` 下新增本次同步条目
+- [X] T013 [US3] 按 `specs/037-sync-template-spec/quickstart.md` 执行模板一致性、旧引用清理与 Principle V 公开引用核查
+- [X] T014 [US3] 运行 `pnpm format && pnpm run full-check` 并验证退出码为 0
 
 ---
 
