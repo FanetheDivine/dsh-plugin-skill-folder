@@ -40,17 +40,17 @@ description: "Task list for Skill 检索相关度"
 
 ### Tests for User Story 1 & User Story 2
 
-- [ ] T005 [US1] 在 `tests/search.test.ts` 增加接近真实规模的夹具，覆盖 `lark-im`、`lark-doc`、`lark-whiteboard`、`lark-slides`、`arkcli-*`、`blueai-*` 等技能，断言示例查询 `lark-im` 排第一、总数不超过 10、无关技能不出现。
-- [ ] T006 [US1] 在 `tests/search.test.ts` 增加稀有词与覆盖系数用例：只命中一个专有词的技能排在只命中多个广泛出现词的技能之前；命中更多专有词的技能优先；只命中通用动作词返回空结果。
-- [ ] T007 [US2] 在 `tests/search.test.ts` 增加按词匹配用例：`get` 不命中 `target`/`widget`，`message` 命中独立词，`获取消息` 不命中只包含「取消」的技能，「消息」「图片」命中排在只有「内容」命中的技能之前。
+- [x] T005 [US1] 在 `tests/search.test.ts` 增加接近真实规模的夹具，覆盖 `lark-im`、`lark-doc`、`lark-whiteboard`、`lark-slides`、`arkcli-*`、`blueai-*` 等技能，断言示例查询 `lark-im` 排第一、总数不超过 10、无关技能不出现。
+- [x] T006 [US1] 在 `tests/search.test.ts` 增加稀有词与覆盖系数用例：只命中一个专有词的技能排在只命中多个广泛出现词的技能之前；命中更多专有词的技能优先；只命中通用动作词返回空结果。
+- [x] T007 [US2] 在 `tests/search.test.ts` 增加按词匹配用例：`get` 不命中 `target`/`widget`，`message` 命中独立词，`获取消息` 不命中只包含「取消」的技能，「消息」「图片」命中排在只有「内容」命中的技能之前。
 
 ### Implementation for User Story 1 & User Story 2
 
-- [ ] T008 [US1] 在 `src/search.ts` 计算候选集合的 `df` 与 `idf = ln(1 + (N - df + 0.5) / (df + 0.5))`，按字段权重 `name: 100`、`whenToUse: 45`、`description: 25` 与 `tf / (tf + 1)` 计算单词得分。
-- [ ] T009 [US1] 在 `src/search.ts` 移除按命中词数量排序，改为准确名称命中加 10000 分、专有词覆盖系数 `1 + 0.5 * 命中专有词数 / 专有查询词总数`，排序顺序为准确名称、总分、技能名。
-- [ ] T010 [US1] 在 `src/search.ts` 以 `max(3, ceil(N * 0.10))` 判定广泛出现词；查询存在专有词时剔除只命中广泛出现词的结果，查询只含广泛出现词时保留；忽略 `df === 0` 的词。
-- [ ] T011 [US2] 在 `src/search.ts` 用 `queryTerms` 与字段词匹配函数替换旧的二字组分词和 `includes` 匹配，保持 `whenToUse` 仅参与内部评分。
-- [ ] T012 [US1] 调整 `tests/search.test.ts` 中既有排序、分页、稳定排序、文件夹列出与摘要截断用例以匹配新排序与过滤规则，并运行 `pnpm test:code --reporter=minimal --silent=passed-only`。
+- [x] T008 [US1] 在 `src/search.ts` 计算候选集合的 `df` 与 `idf = ln(1 + (N - df + 0.5) / (df + 0.5))`，按字段权重 `name: 100`、`whenToUse: 45`、`description: 25` 与 `tf / (tf + 1)` 计算单词得分。
+- [x] T009 [US1] 在 `src/search.ts` 移除按命中词数量排序，改为准确名称命中加 10000 分、专有词覆盖系数 `1 + 0.5 * 命中专有词数 / 专有查询词总数`，排序顺序为准确名称、总分、技能名。
+- [x] T010 [US1] 在 `src/search.ts` 以 `max(3, ceil(N * 0.10))` 判定广泛出现词；查询存在专有词时剔除只命中广泛出现词的结果，查询只含广泛出现词时保留；忽略 `df === 0` 的词。
+- [x] T011 [US2] 在 `src/search.ts` 用 `queryTerms` 与字段词匹配函数替换旧的二字组分词和 `includes` 匹配，保持 `whenToUse` 仅参与内部评分。
+- [x] T012 [US1] 调整 `tests/search.test.ts` 中既有排序、分页、稳定排序、文件夹列出与摘要截断用例以匹配新排序与过滤规则，并运行 `pnpm test:code --reporter=minimal --silent=passed-only`。
 
 **Checkpoint**: US1 与 US2 的验收场景通过，现有检索行为无回归。
 

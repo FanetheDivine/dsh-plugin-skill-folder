@@ -179,51 +179,108 @@ export function shorten(value: string, maxLength: number): string {
   return chars.length <= maxLength ? chars.join('') : `${chars.slice(0, maxLength - 1).join('')}…`;
 }
 
+/** 广泛出现词的文档频率占比阈值。 */
+const BROAD_TERM_RATIO = 0.1;
+
+/** 判定广泛出现词所需的最小技能数。 */
+const BROAD_TERM_MIN_COUNT = 3;
+
+/** 专有词覆盖系数上限增量。 */
+const COVERAGE_WEIGHT = 0.5;
+
+/** 参与评分的字段文本。 */
+interface FieldText {
+  name: string;
+  whenToUse: string;
+  description: string;
+}
+
+/** 字段评分顺序与权重。 */
+const SCORED_FIELDS: readonly { key: keyof FieldText; weight: number }[] = [
+  { key: 'name', weight: FIELD_WEIGHTS.name },
+  { key: 'whenToUse', weight: FIELD_WEIGHTS.whenToUse },
+  { key: 'description', weight: FIELD_WEIGHTS.description },
+];
+
 /** 一条技能的命中评分。 */
 interface Scored {
   /** 技能。 */
   skill: SkillSummary;
-  /** 命中的查询词数量。 */
-  matched: number;
   /** 加权总分。 */
   score: number;
   /** 查询是否等于技能名。 */
   exactName: boolean;
 }
 
-/** 计算技能对一个查询词的得分。 */
-function scoreTerm(term: string, skill: SkillSummary): number {
-  const fields: [string, number][] = [
-    [normalize(skill.name), FIELD_WEIGHTS.name],
-    [normalize(skill.whenToUse ?? ''), FIELD_WEIGHTS.whenToUse],
-    [normalize(skill.description), FIELD_WEIGHTS.description],
-  ];
-  let best = 0;
-  for (const [text, weight] of fields) {
-    if (countOccurrences(text, term) > 0 && weight > best) best = weight;
-  }
-  return best;
+/** 判断字段文本是否包含查询词。 */
+function fieldContains(fields: FieldText, term: string): boolean {
+  return (
+    countOccurrences(fields.name, term) +
+      countOccurrences(fields.whenToUse, term) +
+      countOccurrences(fields.description, term) >
+    0
+  );
 }
 
 /** 对技能集合评分并按相关度排序。 */
 function scoreSkills(skills: readonly SkillSummary[], query: string): Scored[] {
+  const candidates = skills.filter(isModelInvocable);
   const terms = queryTerms(query);
   const exact = normalize(query).trim();
+  const fields = candidates.map((skill) => ({
+    name: normalize(skill.name),
+    whenToUse: normalize(skill.whenToUse ?? ''),
+    description: normalize(skill.description),
+  }));
+  const total = candidates.length;
+  const frequencies = new Map<string, number>();
+  for (const term of terms) {
+    let count = 0;
+    for (const field of fields) if (fieldContains(field, term)) count += 1;
+    frequencies.set(term, count);
+  }
+  const broadThreshold = Math.max(BROAD_TERM_MIN_COUNT, Math.ceil(total * BROAD_TERM_RATIO));
+  const specificTerms = terms.filter((term) => {
+    const frequency = frequencies.get(term) ?? 0;
+    return frequency > 0 && frequency < broadThreshold;
+  });
   const scored: Scored[] = [];
-  for (const skill of skills) {
-    if (!isModelInvocable(skill)) continue;
-    const scores = terms.map((term) => scoreTerm(term, skill));
-    const matched = scores.filter((score) => score > 0).length;
+  for (const [index, skill] of candidates.entries()) {
+    const field = fields[index];
+    if (field === undefined) continue;
     const exactName = normalize(skill.name) === exact;
-    if (!exactName && matched === 0) continue;
-    const score =
-      scores.reduce((sum, value) => sum + value, 0) + (exactName ? EXACT_NAME_BONUS : 0);
-    scored.push({ skill, matched, score, exactName });
+    let score = 0;
+    let matched = false;
+    let matchedSpecific = 0;
+    for (const term of terms) {
+      const frequency = frequencies.get(term) ?? 0;
+      if (frequency === 0) continue;
+      const idf = Math.log(1 + (total - frequency + 0.5) / (frequency + 0.5));
+      let best = 0;
+      for (const { key, weight } of SCORED_FIELDS) {
+        const tf = countOccurrences(field[key], term);
+        if (tf === 0) continue;
+        const value = weight * idf * (tf / (tf + 1));
+        if (value > best) best = value;
+      }
+      if (best === 0) continue;
+      score += best;
+      matched = true;
+      if (frequency < broadThreshold) matchedSpecific += 1;
+    }
+    if (!exactName && !matched) continue;
+    if (specificTerms.length > 0 && !exactName && matchedSpecific === 0) continue;
+    const coverage =
+      specificTerms.length > 0 ? 1 + COVERAGE_WEIGHT * (matchedSpecific / specificTerms.length) : 1;
+    scored.push({
+      skill,
+      exactName,
+      score: score * coverage + (exactName ? EXACT_NAME_BONUS : 0),
+    });
   }
   scored.sort(
     (a, b) =>
       Number(b.exactName) - Number(a.exactName) ||
-      b.matched - a.matched ||
       b.score - a.score ||
       compareName(a.skill.name, b.skill.name),
   );
@@ -284,13 +341,8 @@ export function rankSkills(
   const page = scored.slice(options.offset, options.offset + options.limit);
   return {
     total: scored.length,
-    results: page.map(({ skill, matched, exactName }) =>
-      toHit(
-        skill,
-        index.get(skill.name) ?? null,
-        exactName || matched === queryTerms(trimmed).length ? 'exact' : 'partial',
-        maxLength,
-      ),
+    results: page.map(({ skill, exactName }) =>
+      toHit(skill, index.get(skill.name) ?? null, exactName ? 'exact' : 'partial', maxLength),
     ),
     more: options.offset + page.length < scored.length,
   };
