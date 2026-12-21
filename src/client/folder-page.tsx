@@ -9,7 +9,6 @@ import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client';
 import type { SettingsFormLabels } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import {
   Button,
-  Checkbox,
   IconCloseCircleFillRegular,
   IconFolderOpenOutlineRegular,
   IconPlusOutlineRegular,
@@ -19,6 +18,7 @@ import {
   IconWarningOutlineRegular,
   SettingsForm,
   SettingsValueField,
+  Switch,
   Tag,
   Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client';
@@ -53,7 +53,7 @@ import {
 } from './folder-view.ts';
 import type { NS } from './locales.ts';
 import { SkillChip } from './skill-chip.tsx';
-import { dividerStyle, optionsGridStyle, pageStyleText, sectionTitleStyle } from './styles.ts';
+import { pageStyleText } from './styles.ts';
 
 /** 配置页注入值：表单动作加技能列表读取。 */
 export interface FolderPageInjectedWithLoader extends FolderPageInjected {
@@ -365,15 +365,6 @@ export function FolderPage(props: FolderPageProps) {
                 {t('autoGroup.label')}
               </Button>
             </Tooltip>
-            <Checkbox
-              label={t('autoGroup.always.label')}
-              title={t('autoGroup.always.hint')}
-              checked={form.alwaysGroup.text === 'true'}
-              disabled={disabled}
-              onChange={(checked) => {
-                props.edit('alwaysGroup', checked ? 'true' : 'false');
-              }}
-            />
             {form.dirty ? (
               <Button
                 variant="ghost"
@@ -551,9 +542,26 @@ export function FolderPage(props: FolderPageProps) {
           />
         </DndContext>
 
-        <div style={{ ...dividerStyle, paddingTop: 12 }} data-skill-folder-options>
-          <h3 style={{ ...sectionTitleStyle, marginBottom: 10 }}>{t('options.title')}</h3>
-          <div style={optionsGridStyle}>
+        <section className="sf-section" data-skill-folder-options aria-label={t('options.title')}>
+          <h3 className="sf-section-title">{t('options.title')}</h3>
+          <div className="sf-options-panel">
+            <div className="sf-switch-row">
+              <div className="sf-switch-meta">
+                <span className="sf-switch-label">{t('autoGroup.always.label')}</span>
+                <p id={`${id}-always-group-hint`} className="sf-switch-hint">
+                  {t('autoGroup.always.hint')}
+                </p>
+              </div>
+              <Switch
+                label={t('autoGroup.always.label')}
+                describedBy={`${id}-always-group-hint`}
+                checked={form.alwaysGroup.text === 'true'}
+                disabled={disabled}
+                onChange={(checked) => {
+                  props.edit('alwaysGroup', checked ? 'true' : 'false');
+                }}
+              />
+            </div>
             <SettingsValueField
               id={`${id}-default-limit`}
               label={t('options.defaultLimit')}
@@ -593,7 +601,7 @@ export function FolderPage(props: FolderPageProps) {
               }}
             />
           </div>
-        </div>
+        </section>
       </div>
     </SettingsForm>
   );

@@ -63,9 +63,9 @@ description: "Task list for aligning the skill-folder config page UI with DSH na
 
 **Independent Test**: `[Unit: Function I/O]` `tests/folder-form.test.ts` 与 `tests/client-logic.test.ts` 全量通过；`[Real-Device: DSH]` 选项面板分隔线规整，开关与数值保存正常，中英文与 320px 窄屏无异常。
 
-- [ ] T010 [US3] Replace the two-column options grid with a vertical `--dsw-alias-bg-module-platform` rounded panel containing an `alwaysGroup` native `Switch` row (with full label, description, and `0.5px` bottom hairline) stacked cleanly above both `SettingsValueField` controls in `src/client/folder-page.tsx`
-- [ ] T011 [P] [US4] Sync `zh` and `en` locale keys (options section title, switch hint wording, icon button tooltips/accessible labels) and verify keyboard focus restoration targets across `src/client/locales.ts`, `src/client/folder-page.tsx`, and `src/client/folder-card.tsx`
-- [ ] T012 [US3] Verify and keep pure unit tests for form/view boundaries green and run `pnpm format && pnpm check` across `tests/client-logic.test.ts` and `tests/folder-form.test.ts`
+- [X] T010 [US3] Replace the two-column options grid with a vertical `--dsw-alias-bg-module-platform` rounded panel containing an `alwaysGroup` native `Switch` row (with full label, description, and `0.5px` bottom hairline) stacked cleanly above both `SettingsValueField` controls in `src/client/folder-page.tsx`
+- [X] T011 [P] [US4] Sync `zh` and `en` locale keys (options section title, switch hint wording, icon button tooltips/accessible labels) and verify keyboard focus restoration targets across `src/client/locales.ts`, `src/client/folder-page.tsx`, and `src/client/folder-card.tsx`
+- [X] T012 [US3] Verify and keep pure unit tests for form/view boundaries green and run `pnpm format && pnpm check` across `tests/client-logic.test.ts` and `tests/folder-form.test.ts`
 
 **Checkpoint**: 所有前端代码重构与纯逻辑单元测试完成，`pnpm format && pnpm check` 通过。
 
