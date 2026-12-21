@@ -35,9 +35,9 @@ description: "Task list for aligning the skill-folder config page UI with DSH na
 
 **Independent Test**: `[Real-Device: DSH]` 打开配置页验证顶部无重复页头，工具栏无硬框，按钮/筛选框/横幅在浅色与深色主题下与宿主一致。
 
-- [ ] T004 [US1] Remove duplicate page title/description header and extra max-width wrapper, mount `<style data-skill-folder-styles>{pageStyleText}</style>`, and align top-level vertical spacing with host `RowDetail` in `src/client/folder-page.tsx`
-- [ ] T005 [US1] Refactor toolbar into a frameless flex row using native `Button` (`primary` / `outline` / `ghost`), `Tooltip` for auto-group hint, `Tag` result counter, and DSH-spec search box with embedded leading search icon and trailing clear icon button in `src/client/folder-page.tsx`
-- [ ] T006 [US1] Refactor loading, load error, incomplete warning, and validation error notices into soft DSH semantic banners with `IconWarningOutlineRegular` and native retry `Button` in `src/client/folder-page.tsx`
+- [X] T004 [US1] Remove duplicate page title/description header and extra max-width wrapper, mount `<style data-skill-folder-styles>{pageStyleText}</style>`, and align top-level vertical spacing with host `RowDetail` in `src/client/folder-page.tsx`
+- [X] T005 [US1] Refactor toolbar into a frameless flex row using native `Button` (`primary` / `outline` / `ghost`), `Tooltip` for auto-group hint, `Tag` result counter, and DSH-spec search box with embedded leading search icon and trailing clear icon button in `src/client/folder-page.tsx`
+- [X] T006 [US1] Refactor loading, load error, incomplete warning, and validation error notices into soft DSH semantic banners with `IconWarningOutlineRegular` and native retry `Button` in `src/client/folder-page.tsx`
 
 **Checkpoint**: 顶部工具栏与状态反馈完全符合 DSH 视觉规范。
 

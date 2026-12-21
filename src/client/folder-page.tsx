@@ -8,13 +8,19 @@
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client';
 import type { SettingsFormLabels } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import {
+  Button,
   Checkbox,
+  IconCloseCircleFillRegular,
   IconFolderOpenOutlineRegular,
   IconPlusOutlineRegular,
+  IconRefreshOutlineRegular,
   IconSearchOutlineRegular,
   IconSparkleRegular,
+  IconWarningOutlineRegular,
   SettingsForm,
   SettingsValueField,
+  Tag,
+  Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import type {
   InjectFace,
@@ -49,37 +55,21 @@ import type { NS } from './locales.ts';
 import { SkillChip } from './skill-chip.tsx';
 import {
   badgeStyle,
-  buttonStyle,
   cardActiveStyle,
   cardStyle,
   chipListStyle,
   dividerStyle,
   emptyFoldersStyle,
-  errorStyle,
-  filterGroupStyle,
-  filterInputStyle,
-  focusStyleText,
   folderGridStyle,
   folderSectionStyle,
   hintStyle,
   optionsGridStyle,
-  pageDescriptionStyle,
-  pageHeaderStyle,
-  pageStyle,
-  pageTitleStyle,
-  primaryButtonStyle,
-  scrollbarStyleText,
-  searchBoxStyle,
+  pageStyleText,
   sectionActionsStyle,
   sectionHeaderStyle,
   sectionTitleGroupStyle,
   sectionTitleStyle,
-  srOnlyStyle,
-  statusStyle,
   textButtonStyle,
-  toolbarActionsStyle,
-  toolbarStyle,
-  warnStyle,
 } from './styles.ts';
 
 /** 配置页注入值：表单动作加技能列表读取。 */
@@ -348,48 +338,47 @@ export function FolderPage(props: FolderPageProps) {
 
   return (
     <SettingsForm labels={formLabels(t)} state={form} onSave={props.save} onDiscard={props.discard}>
-      <div ref={rootRef} style={pageStyle} data-skill-folder-page>
-        <style data-skill-folder-focus-styles>{focusStyleText}</style>
-        <style data-skill-folder-scrollbar-styles>{scrollbarStyleText}</style>
-        <span style={srOnlyStyle} data-skill-folder-live role="status" aria-live="polite">
+      <div ref={rootRef} data-skill-folder-page>
+        <style data-skill-folder-styles>{pageStyleText}</style>
+        <span className="sf-sr-only" data-skill-folder-live role="status" aria-live="polite">
           {announcement}
         </span>
-        <header style={pageHeaderStyle}>
-          <h2 style={pageTitleStyle}>{t('page.title')}</h2>
-          <p style={pageDescriptionStyle}>{t('page.description')}</p>
-        </header>
-        <div style={toolbarStyle} data-skill-folder-toolbar>
-          <div style={toolbarActionsStyle}>
-            <button
+        <div className="sf-toolbar" data-skill-folder-toolbar>
+          <div className="sf-toolbar-actions">
+            <Button
               ref={createButtonRef}
-              type="button"
-              style={primaryButtonStyle}
+              variant="primary"
+              size="sm"
+              className="sf-toolbar-btn"
+              icon={<IconPlusOutlineRegular size={14} />}
               disabled={disabled}
               onClick={() => {
                 props.addFolder('');
                 setPendingFocus({ type: 'folder', index: folders.length });
               }}
             >
-              <IconPlusOutlineRegular size={14} />
-              <span>{t('folder.create')}</span>
-            </button>
-            <button
-              type="button"
-              style={buttonStyle}
-              disabled={disabled || skillsState.status !== 'ready'}
-              onClick={() => {
-                props.replaceFolders(
-                  autoGroup(
-                    folders,
-                    skills.map((skill) => skill.name),
-                    (prefix) => t('autoGroup.description', { prefix }),
-                  ),
-                );
-              }}
-            >
-              <IconSparkleRegular size={14} />
-              <span>{t('autoGroup.label')}</span>
-            </button>
+              {t('folder.create')}
+            </Button>
+            <Tooltip portal side="bottom" delayMs={300} maxWidth={280} label={t('autoGroup.hint')}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="sf-toolbar-btn"
+                icon={<IconSparkleRegular size={14} />}
+                disabled={disabled || skillsState.status !== 'ready'}
+                onClick={() => {
+                  props.replaceFolders(
+                    autoGroup(
+                      folders,
+                      skills.map((skill) => skill.name),
+                      (prefix) => t('autoGroup.description', { prefix }),
+                    ),
+                  );
+                }}
+              >
+                {t('autoGroup.label')}
+              </Button>
+            </Tooltip>
             <Checkbox
               label={t('autoGroup.always.label')}
               title={t('autoGroup.always.hint')}
@@ -400,19 +389,22 @@ export function FolderPage(props: FolderPageProps) {
               }}
             />
             {form.dirty ? (
-              <button
-                type="button"
-                style={buttonStyle}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="sf-toolbar-btn"
                 disabled={form.saving}
                 onClick={props.discard}
               >
                 {t('page.discard')}
-              </button>
+              </Button>
             ) : null}
           </div>
-          <div style={filterGroupStyle}>
-            <span style={searchBoxStyle} data-skill-search-box>
-              <IconSearchOutlineRegular size={14} />
+          <div className="sf-filter-group">
+            <span className="sf-search-box" data-skill-search-box>
+              <span className="sf-search-icon" aria-hidden="true">
+                <IconSearchOutlineRegular size={14} />
+              </span>
               <input
                 ref={filterRef}
                 type="search"
@@ -422,62 +414,88 @@ export function FolderPage(props: FolderPageProps) {
                 autoComplete="off"
                 spellCheck={false}
                 placeholder={t('filter.placeholder')}
-                style={filterInputStyle}
+                className="sf-search-input"
                 value={filter}
                 onChange={(event) => {
                   setFilter(event.target.value);
                 }}
               />
+              {filterActive ? (
+                <Tooltip portal side="top" delayMs={300} label={t('filter.clear')}>
+                  <button
+                    type="button"
+                    className="sf-search-clear"
+                    data-skill-filter-clear
+                    aria-label={t('filter.clear')}
+                    onClick={() => {
+                      setFilter('');
+                      setPendingFocus({ type: 'filter' });
+                    }}
+                  >
+                    <IconCloseCircleFillRegular size={14} />
+                  </button>
+                </Tooltip>
+              ) : null}
             </span>
-            <span id={`${id}-filter-count`} style={badgeStyle} role="status" aria-live="polite">
-              {filterActive
-                ? t('filter.results', {
-                    visible: String(visibleCount),
-                    total: String(totalCount),
-                  })
-                : t('filter.total', { total: String(totalCount) })}
+            <span id={`${id}-filter-count`} role="status" aria-live="polite">
+              <Tag tone="neutral">
+                {filterActive
+                  ? t('filter.results', {
+                      visible: String(visibleCount),
+                      total: String(totalCount),
+                    })
+                  : t('filter.total', { total: String(totalCount) })}
+              </Tag>
             </span>
-            {filterActive ? (
-              <button
-                type="button"
-                style={buttonStyle}
-                onClick={() => {
-                  setFilter('');
-                  setPendingFocus({ type: 'filter' });
-                }}
-              >
-                {t('filter.clear')}
-              </button>
-            ) : null}
           </div>
         </div>
-        <p style={hintStyle}>{t('autoGroup.hint')}</p>
 
         {skillsState.status === 'loading' ? (
-          <p style={{ ...statusStyle, ...hintStyle }} role="status">
-            {t('page.loading')}
-          </p>
+          <div className="sf-banner sf-banner-info" role="status">
+            <span className="sf-banner-text">{t('page.loading')}</span>
+          </div>
         ) : null}
         {skillsState.status === 'error' ? (
-          <p style={errorStyle} role="alert">
-            {t('page.loadFailed', { message: skillsState.message })}{' '}
-            <button type="button" style={buttonStyle} onClick={retry}>
+          <div className="sf-banner sf-banner-error" role="alert">
+            <span className="sf-banner-icon" aria-hidden="true">
+              <IconWarningOutlineRegular size={16} />
+            </span>
+            <span className="sf-banner-text">
+              {t('page.loadFailed', { message: skillsState.message })}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              icon={<IconRefreshOutlineRegular size={14} />}
+              onClick={retry}
+            >
               {t('page.retry')}
-            </button>
-          </p>
+            </Button>
+          </div>
         ) : null}
         {skillsState.status === 'ready' && !skillsState.complete ? (
-          <p style={warnStyle} role="status">
-            {t('page.incomplete')}
-            <button type="button" style={buttonStyle} onClick={retry}>
+          <div className="sf-banner sf-banner-warn" role="status">
+            <span className="sf-banner-icon" aria-hidden="true">
+              <IconWarningOutlineRegular size={16} />
+            </span>
+            <span className="sf-banner-text">{t('page.incomplete')}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              icon={<IconRefreshOutlineRegular size={14} />}
+              onClick={retry}
+            >
               {t('page.retry')}
-            </button>
-          </p>
+            </Button>
+          </div>
         ) : null}
         {errors.length > 0 ? (
-          <p style={errorStyle} role="alert">
-            {t('folder.invalid')}
-          </p>
+          <div className="sf-banner sf-banner-error" role="alert">
+            <span className="sf-banner-icon" aria-hidden="true">
+              <IconWarningOutlineRegular size={16} />
+            </span>
+            <span className="sf-banner-text">{t('folder.invalid')}</span>
+          </div>
         ) : null}
 
         <DndContext sensors={sensors} onDragEnd={onDragEnd}>
