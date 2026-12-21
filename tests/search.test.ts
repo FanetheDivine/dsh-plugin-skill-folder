@@ -77,7 +77,6 @@ describe('排序', () => {
   it('准确名称优先于其他命中', () => {
     const result = rankSkills(skills, 'chrome-devtools', { folders, limit: 5, offset: 0 });
     expect(result.results[0]?.name).toBe('chrome-devtools');
-    expect(result.results[0]?.match).toBe('exact');
   });
 
   it('名称命中排在描述命中之前', () => {
@@ -101,14 +100,14 @@ describe('排序', () => {
     expect(result.results.some((item) => item.name === 'private-skill')).toBe(false);
   });
 
-  it('结果带上所属文件夹，未归组时为 null', () => {
+  it('结果包含归组与未归组技能', () => {
     const result = rankSkills([...skills, summary('loose-skill', '日历相关')], '日历', {
       folders,
       limit: 5,
       offset: 0,
     });
-    expect(result.results.find((item) => item.name === 'lark-calendar')?.folder).toBe('lark');
-    expect(result.results.find((item) => item.name === 'loose-skill')?.folder).toBeNull();
+    expect(result.results.map((item) => item.name)).toContain('lark-calendar');
+    expect(result.results.map((item) => item.name)).toContain('loose-skill');
   });
 
   it('相关度相同时按名称稳定排序', () => {
@@ -119,10 +118,12 @@ describe('排序', () => {
 });
 
 describe('按文件夹列出', () => {
-  it('返回该文件夹的全部可用成员', () => {
+  it('返回该文件夹的全部可用成员且只含名称与描述', () => {
     const result = rankSkills(skills, undefined, { folders, folder: 'lark', limit: 20, offset: 0 });
     expect(result.results.map((item) => item.name)).toEqual(['lark-calendar', 'lark-sheets']);
-    expect(result.results.every((item) => item.match === 'folder')).toBe(true);
+    expect(
+      result.results.every((item) => Object.keys(item).sort().join(',') === 'description,name'),
+    ).toBe(true);
     expect(result.total).toBe(2);
   });
 

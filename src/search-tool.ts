@@ -50,33 +50,19 @@ export interface SearchToolArgs {
   offset?: unknown;
 }
 
-/** 工输出。 */
+/** 工具输出。 */
 export interface SearchToolOutput {
-  /** 原始查询词，未提供时为 null。 */
-  query: string | null;
-  /** 请求的文件夹名，未提供时为 null。 */
-  folder: string | null;
-  /** 命中总数。 */
-  total: number;
-  /** 跳过的条数。 */
-  offset: number;
-  /** 后续仍有结果。 */
-  more: boolean;
-  /** 检索是否完整。 */
-  complete: boolean;
   /** 本页结果。 */
   results: {
     /** 技能名。 */
     name: string;
     /** 截断后的描述。 */
     description: string;
-    /** 截断后的使用时机。 */
-    whenToUse: string;
-    /** 所属文件夹名。 */
-    folder: string | null;
-    /** 匹配类型。 */
-    match: string;
   }[];
+  /** 后续仍有结果。 */
+  more: boolean;
+  /** 检索是否完整。 */
+  complete: boolean;
 }
 
 /** 读取字符串参数，缺省返回 undefined。 */
@@ -123,14 +109,6 @@ export function resolveArgs(
   return { query, folder, limit, offset };
 }
 
-/**
- * 可空字符串的 schema。
- * 宿主只接受单个 `type`，可空字段用 `oneOf` 表达。
- */
-function nullableString(): { oneOf: { type: 'string' | 'null' }[] } {
-  return { oneOf: [{ type: 'string' }, { type: 'null' }] };
-}
-
 /** 构造 `skill_search` 工具定义。 */
 export function buildSearchTool(options: SkillSearchToolOptions) {
   return {
@@ -163,29 +141,22 @@ export function buildSearchTool(options: SkillSearchToolOptions) {
       schema: {
         type: 'object',
         additionalProperties: false,
-        required: ['query', 'folder', 'total', 'offset', 'more', 'complete', 'results'],
+        required: ['results', 'more', 'complete'],
         properties: {
-          query: nullableString(),
-          folder: nullableString(),
-          total: { type: 'integer' },
-          offset: { type: 'integer' },
-          more: { type: 'boolean' },
-          complete: { type: 'boolean' },
           results: {
             type: 'array',
             items: {
               type: 'object',
               additionalProperties: false,
-              required: ['name', 'description', 'whenToUse', 'folder', 'match'],
+              required: ['name', 'description'],
               properties: {
                 name: { type: 'string' },
                 description: { type: 'string' },
-                whenToUse: { type: 'string' },
-                folder: nullableString(),
-                match: { type: 'string', enum: ['exact', 'partial', 'folder'] },
               },
             },
           },
+          more: { type: 'boolean' },
+          complete: { type: 'boolean' },
         },
       },
       render(_args: SearchToolArgs, value: SearchToolOutput) {
@@ -217,13 +188,9 @@ export function buildSearchTool(options: SkillSearchToolOptions) {
         descriptionMaxLength: options.descriptionMaxLength,
       });
       return {
-        query: resolved.query ?? null,
-        folder: resolved.folder ?? null,
-        total: result.total,
-        offset: resolved.offset,
+        results: result.results.map((hit) => ({ ...hit })),
         more: result.more,
         complete: snapshot.complete,
-        results: result.results.map((hit) => ({ ...hit })),
       };
     },
     isConcurrencySafe: () => true,

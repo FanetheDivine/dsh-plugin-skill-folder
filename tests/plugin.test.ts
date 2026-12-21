@@ -163,12 +163,10 @@ describe('检索工具注册', () => {
       { folder: 'lark' },
       { agent: { id: 'a' }, signal: new AbortController().signal },
     );
-    expect(result).toMatchObject({ folder: 'lark', total: 1, complete: true });
-    expect(result?.results).toHaveLength(1);
-    expect(result?.results?.[0]).toMatchObject({
-      name: 'lark-doc',
-      folder: 'lark',
-      match: 'folder',
+    expect(result).toEqual({
+      results: [{ name: 'lark-doc', description: '飞书文档' }],
+      more: false,
+      complete: true,
     });
   });
 
@@ -191,7 +189,11 @@ describe('检索工具注册', () => {
       { folder: 'lark' },
       { agent: { id: 'a' }, signal: new AbortController().signal },
     );
-    expect(result).toMatchObject({ folder: 'lark', total: 1, complete: true });
+    expect(result).toEqual({
+      results: [{ name: 'lark-doc', description: '飞书文档' }],
+      more: false,
+      complete: true,
+    });
   });
 });
 

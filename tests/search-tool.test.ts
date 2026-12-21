@@ -22,10 +22,14 @@ describe('输出 schema', () => {
     }).not.toThrow();
   });
 
-  it('可空字段用 oneOf，不用类型数组', () => {
-    const serialized = JSON.stringify(definition().output.schema);
+  it('输出 schema 只保留 results、more、complete 与名称、描述字段', () => {
+    const { schema } = definition().output;
+    const serialized = JSON.stringify(schema);
     expect(serialized).not.toContain('"type":[');
-    expect(serialized).toContain('"oneOf":[{"type":"string"},{"type":"null"}]');
+    expect(Object.keys(schema.properties).sort()).toEqual(['complete', 'more', 'results']);
+    const results = schema.properties.results;
+    expect(Object.keys(results.items.properties).sort()).toEqual(['description', 'name']);
+    expect(results.items.additionalProperties).toBe(false);
   });
 
   it('参数 schema 也落在宿主支持的子集内，且以对象为根', () => {

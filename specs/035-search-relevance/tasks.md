@@ -64,14 +64,14 @@ description: "Task list for Skill 检索相关度"
 
 ### Tests for User Story 3
 
-- [ ] T013 [US3] 更新 `tests/search-tool.test.ts`：输出 schema 顶层只包含 `results`、`more`、`complete`，结果项只包含 `name`、`description`，删除可空字段断言，保留参数解析用例。
-- [ ] T014 [US3] 更新 `tests/plugin.test.ts` 的工具执行断言：返回对象只含 `results`、`more`、`complete`，结果项只含 `name`、`description`，不再出现 `folder`、`total`、`match`。
+- [x] T013 [US3] 更新 `tests/search-tool.test.ts`：输出 schema 顶层只包含 `results`、`more`、`complete`，结果项只包含 `name`、`description`，删除可空字段断言，保留参数解析用例。
+- [x] T014 [US3] 更新 `tests/plugin.test.ts` 的工具执行断言：返回对象只含 `results`、`more`、`complete`，结果项只含 `name`、`description`，不再出现 `folder`、`total`、`match`。
 
 ### Implementation for User Story 3
 
-- [ ] T015 [US3] 在 `src/search.ts` 精简 `SearchHit` 为 `name` 与 `description`，移除 `whenToUse`、`folder`、`match` 输出字段，保留内部文件夹范围过滤与分页。
-- [ ] T016 [US3] 在 `src/search-tool.ts` 精简输出类型与 schema：顶层仅 `results`、`more`、`complete`，结果项仅 `name`、`description`；渲染文本保留加载指引与 `complete === false` 重试提示。
-- [ ] T017 [US3] 更新 `src/search-tool.ts` 的 `execute` 返回映射，移除 `query`、`folder`、`total`、`offset` 回显字段，并运行 `pnpm test:code --reporter=minimal --silent=passed-only`。
+- [x] T015 [US3] 在 `src/search.ts` 精简 `SearchHit` 为 `name` 与 `description`，移除 `whenToUse`、`folder`、`match` 输出字段，保留内部文件夹范围过滤与分页。
+- [x] T016 [US3] 在 `src/search-tool.ts` 精简输出类型与 schema：顶层仅 `results`、`more`、`complete`，结果项仅 `name`、`description`；渲染文本保留加载指引与 `complete === false` 重试提示。
+- [x] T017 [US3] 更新 `src/search-tool.ts` 的 `execute` 返回映射，移除 `query`、`folder`、`total`、`offset` 回显字段，并运行 `pnpm test:code --reporter=minimal --silent=passed-only`。
 
 **Checkpoint**: 输出契约与 `contracts/skill-search-output.md` 一致。
 

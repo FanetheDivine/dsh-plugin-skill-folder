@@ -3,7 +3,7 @@
  * 导出 SearchOptions、SearchResult、queryTerms、shorten 与 rankSkills。
  */
 import type { FolderConfig } from './config.ts';
-import { folderByName, folderIndex } from './folders.ts';
+import { folderByName } from './folders.ts';
 import { isModelInvocable, type SkillSummary } from './skills.ts';
 
 /** 参与评分的字段与权重。名称命中权重最高。 */
@@ -76,12 +76,6 @@ export interface SearchHit {
   name: string;
   /** 截断后的描述。 */
   description: string;
-  /** 截断后的使用时机。 */
-  whenToUse: string;
-  /** 所属文件夹名，未归组时为 null。 */
-  folder: string | null;
-  /** 匹配类型。 */
-  match: 'exact' | 'partial' | 'folder';
 }
 
 /** 一次检索的结果。 */
@@ -288,18 +282,10 @@ function scoreSkills(skills: readonly SkillSummary[], query: string): Scored[] {
 }
 
 /** 生成一条检索结果。 */
-function toHit(
-  skill: SkillSummary,
-  folder: string | null,
-  match: SearchHit['match'],
-  maxLength: number,
-): SearchHit {
+function toHit(skill: SkillSummary, maxLength: number): SearchHit {
   return {
     name: skill.name,
     description: shorten(skill.description, maxLength),
-    whenToUse: shorten(skill.whenToUse ?? '', maxLength),
-    folder,
-    match,
   };
 }
 
@@ -313,7 +299,6 @@ export function rankSkills(
   options: SearchOptions,
 ): SearchResult {
   const maxLength = options.descriptionMaxLength ?? 320;
-  const index = folderIndex(options.folders);
   const scoped =
     options.folder === undefined
       ? undefined
@@ -330,9 +315,7 @@ export function rankSkills(
     const page = listed.slice(options.offset, options.offset + options.limit);
     return {
       total: listed.length,
-      results: page.map((skill) =>
-        toHit(skill, index.get(skill.name) ?? null, 'folder', maxLength),
-      ),
+      results: page.map((skill) => toHit(skill, maxLength)),
       more: options.offset + page.length < listed.length,
     };
   }
@@ -341,9 +324,7 @@ export function rankSkills(
   const page = scored.slice(options.offset, options.offset + options.limit);
   return {
     total: scored.length,
-    results: page.map(({ skill, exactName }) =>
-      toHit(skill, index.get(skill.name) ?? null, exactName ? 'exact' : 'partial', maxLength),
-    ),
+    results: page.map(({ skill }) => toHit(skill, maxLength)),
     more: options.offset + page.length < scored.length,
   };
 }
