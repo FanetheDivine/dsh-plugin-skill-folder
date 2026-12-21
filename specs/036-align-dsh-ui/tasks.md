@@ -73,8 +73,9 @@ description: "Task list for aligning the skill-folder config page UI with DSH na
 
 ## Phase 5: 隔离实机端到端验证与交付收口
 
-**Purpose**: 在四重隔离真实 DSH 宿主中完成浅色/深色/窄屏/双语/交互端到端验证与截图目检，更新变更记录并通过全量交付门禁。
+**Purpose**: 修复实机自测缺陷，在四重隔离真实 DSH 宿主中完成浅色/深色/窄屏/双语/交互端到端验证与截图目检，更新变更记录并通过全量交付门禁。
 
+- [ ] T015 [US2] Fix duplicate `aria-label` on empty `FolderCard` `<section>` to fall back to `skill.untitledFolder` instead of `folder.name` (I-001) in `src/client/folder-card.tsx`
 - [ ] T013 Execute isolated real-device verification following `.dsh/skills/real-device-test/SKILL.md`: verify light & dark themes, 320px responsive layout, zh/en switching, full config interactions (create/rename/describe/validate/delete/drag/menu-move/auto-group/filter-clear/collapse/scroll/switch/options/discard/save), keyboard focus, zero console errors, inspect screenshots, and tear down isolated environment
 - [ ] T014 Review diff against Constitution Principles II, IV, V, VI, update `CHANGELOG.md`, and run `pnpm format && pnpm run full-check` with exit code 0
 
