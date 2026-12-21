@@ -33,6 +33,27 @@ const STOP_WORDS = new Set([
   'skills',
   'search',
   'find',
+  'get',
+  'read',
+  'fetch',
+  'list',
+  'show',
+  'check',
+  'open',
+  'call',
+  'run',
+  'execute',
+  '读取',
+  '获取',
+  '查看',
+  '打开',
+  '列出',
+  '查找',
+  '搜索',
+  '使用',
+  '调用',
+  '运行',
+  '执行',
 ]);
 
 /** 检索参数。 */
@@ -83,28 +104,69 @@ function compareName(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+/** 判断一个查询词是否只由汉字组成。 */
+const HAN_TERM = /^\p{Script=Han}+$/u;
+
+/** 中文词切分器。 */
+const WORD_SEGMENTER = new Intl.Segmenter('zh-CN', { granularity: 'word' });
+
 /**
  * 把查询拆成可检索的词。
- * 英文与数字按词切分并丢弃通用词；中文按二字组切分，两个字的中文词整体保留。
+ * 英文与数字保留复合形式并丢弃通用词；中文按词切分，连续单字词段生成相邻二字组以保留专有名词。
  */
 export function queryTerms(query: string): string[] {
   const text = normalize(query);
   const tokens = text.match(/[a-z0-9]+(?:[+#._-][a-z0-9]+)*|\p{Script=Han}+/gu) ?? [];
   const terms = new Set<string>();
+  const add = (term: string): void => {
+    if (!STOP_WORDS.has(term)) terms.add(term);
+  };
   for (const token of tokens) {
-    if (STOP_WORDS.has(token)) continue;
-    if (/\p{Script=Han}/u.test(token)) {
-      const chars = Array.from(token);
-      if (chars.length <= 2) terms.add(token);
-      else
-        for (let index = 0; index < chars.length - 1; index += 1) {
-          terms.add(chars.slice(index, index + 2).join(''));
-        }
-    } else {
-      terms.add(token);
+    if (!HAN_TERM.test(token)) {
+      add(token);
+      continue;
     }
+    const parts = [...WORD_SEGMENTER.segment(token)]
+      .filter((segment) => segment.isWordLike)
+      .map((segment) => segment.segment);
+    let singles: string[] = [];
+    const flushSingles = (): void => {
+      for (let index = 0; index < singles.length - 1; index += 1) {
+        add(`${singles[index] ?? ''}${singles[index + 1] ?? ''}`);
+      }
+      singles = [];
+    };
+    for (const part of parts) {
+      if (Array.from(part).length === 1) {
+        singles.push(part);
+      } else {
+        flushSingles();
+        add(part);
+      }
+    }
+    flushSingles();
   }
   return [...terms];
+}
+
+/**
+ * 统计查询词在字段文本中的出现次数。
+ * 英文数字与复合词按字母数字边界匹配，中文词按子串计数。
+ */
+function countOccurrences(text: string, term: string): number {
+  let count = 0;
+  let index = text.indexOf(term);
+  while (index !== -1) {
+    if (HAN_TERM.test(term)) {
+      count += 1;
+    } else {
+      const before = index === 0 ? '' : (text[index - 1] ?? '');
+      const after = text[index + term.length] ?? '';
+      if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) count += 1;
+    }
+    index = text.indexOf(term, index + term.length);
+  }
+  return count;
 }
 
 /** 按字符上限截断并加省略号。 */
@@ -137,7 +199,9 @@ function scoreTerm(term: string, skill: SkillSummary): number {
     [normalize(skill.description), FIELD_WEIGHTS.description],
   ];
   let best = 0;
-  for (const [text, weight] of fields) if (text.includes(term) && weight > best) best = weight;
+  for (const [text, weight] of fields) {
+    if (countOccurrences(text, term) > 0 && weight > best) best = weight;
+  }
   return best;
 }
 

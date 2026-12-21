@@ -23,10 +23,10 @@ description: "Task list for Skill 检索相关度"
 
 **Purpose**: 提供中文词切分、英文整词匹配与通用动作词过滤的纯函数基础。
 
-- [ ] T001 在 `src/search.ts` 定义通用动作词与停用词集合，覆盖 `get/read/fetch/list/show/check/open/call/run/execute` 与「读取/获取/查看/打开/列出/查找/搜索/使用/调用/运行/执行」，并保留现有英文停用词。
-- [ ] T002 在 `src/search.ts` 使用 `Intl.Segmenter('zh-CN', { granularity: 'word' })` 实现 `queryTerms`：多字中文词整体保留，连续单字词段生成相邻二字组，英文数字保留复合形式，过滤通用动作词后去重。
-- [ ] T003 在 `src/search.ts` 实现字段词匹配与计数纯函数：英文数字按 `[a-z0-9]+` 整词匹配，含 `+ # . _ -` 的复合词按字母数字边界匹配，中文按子串计数。
-- [ ] T004 在 `tests/search.test.ts` 更新并补充 `queryTerms` 分词用例：中文按词切分、保留「飞书」、不产生「取消」、英文停用词、复合名称与通用动作词。
+- [x] T001 在 `src/search.ts` 定义通用动作词与停用词集合，覆盖 `get/read/fetch/list/show/check/open/call/run/execute` 与「读取/获取/查看/打开/列出/查找/搜索/使用/调用/运行/执行」，并保留现有英文停用词。
+- [x] T002 在 `src/search.ts` 使用 `Intl.Segmenter('zh-CN', { granularity: 'word' })` 实现 `queryTerms`：多字中文词整体保留，连续单字词段生成相邻二字组，英文数字保留复合形式，过滤通用动作词后去重。
+- [x] T003 在 `src/search.ts` 实现字段词匹配与计数纯函数：英文数字按 `[a-z0-9]+` 整词匹配，含 `+ # . _ -` 的复合词按字母数字边界匹配，中文按子串计数。
+- [x] T004 在 `tests/search.test.ts` 更新并补充 `queryTerms` 分词用例：中文按词切分、保留「飞书」、不产生「取消」、英文停用词、复合名称与通用动作词。
 
 **Checkpoint**: 分词与匹配纯函数可独立单测。
 

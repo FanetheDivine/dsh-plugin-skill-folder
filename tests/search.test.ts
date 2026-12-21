@@ -40,20 +40,36 @@ describe('分词', () => {
     expect(queryTerms('find the chrome devtools')).toEqual(['chrome', 'devtools']);
   });
 
-  it('中文按二字组切分', () => {
-    expect(queryTerms('飞书日历')).toEqual(['飞书', '书日', '日历']);
+  it('中文按词切分并保留专有名词', () => {
+    expect(queryTerms('飞书日历')).toEqual(['飞书', '日历']);
   });
 
-  it('两个汉字的中文词整体保留', () => {
+  it('两个字的中文词整体保留', () => {
     expect(queryTerms('日历')).toEqual(['日历']);
   });
 
-  it('只包含停用词时没有查询词', () => {
+  it('长中文查询不产生跨词边界的无关词', () => {
+    expect(queryTerms('获取消息')).toEqual(['消息']);
+    expect(queryTerms('读取飞书消息内容 获取消息图片')).toEqual([
+      '取飞',
+      '飞书',
+      '消息',
+      '内容',
+      '图片',
+    ]);
+  });
+
+  it('只包含停用词或通用动作词时没有查询词', () => {
     expect(queryTerms('please search skills for me')).toEqual([]);
+    expect(queryTerms('get read 读取 获取')).toEqual([]);
   });
 
   it('保留带连字符的名称', () => {
     expect(queryTerms('lark-calendar')).toEqual(['lark-calendar']);
+  });
+
+  it('英文查询去掉通用动作词后保留专有词', () => {
+    expect(queryTerms('message get')).toEqual(['message']);
   });
 });
 
