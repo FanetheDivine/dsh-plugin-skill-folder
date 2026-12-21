@@ -116,3 +116,11 @@ GUI 会话使用 agent preset，preset 自带 `tool-skill` 与 `skill-filesystem
 
 - `git worktree remove` 此时报错 `Filename too long`。
 - `finish-worktree.sh` 遇到该错误时用 Node.js `rmSync` 删除目录，再运行 `git worktree prune`。
+
+## 检索分词与阈值
+
+检索相关度调整依赖经验参数，技能目录变化时结果可能偏离预期。
+
+- 中文词边界来自 Node 内置 `Intl.Segmenter` 的 ICU 词典，Node 或 ICU 版本变化可能改变切词结果。
+- 通用动作词使用固定词表；广泛出现词按候选集合文档频率阈值 `max(3, ceil(N * 0.10))` 判定。
+- 技能目录规模、语言分布或描述写法明显变化时，需要复核阈值与词表并补充测试夹具。

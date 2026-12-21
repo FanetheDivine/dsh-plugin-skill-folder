@@ -3,7 +3,7 @@
  * 导出 SearchOptions、SearchResult、queryTerms、shorten 与 rankSkills。
  */
 import type { FolderConfig } from './config.ts';
-import { folderByName, folderIndex } from './folders.ts';
+import { folderByName } from './folders.ts';
 import { isModelInvocable, type SkillSummary } from './skills.ts';
 
 /** 参与评分的字段与权重。名称命中权重最高。 */
@@ -33,6 +33,27 @@ const STOP_WORDS = new Set([
   'skills',
   'search',
   'find',
+  'get',
+  'read',
+  'fetch',
+  'list',
+  'show',
+  'check',
+  'open',
+  'call',
+  'run',
+  'execute',
+  '读取',
+  '获取',
+  '查看',
+  '打开',
+  '列出',
+  '查找',
+  '搜索',
+  '使用',
+  '调用',
+  '运行',
+  '执行',
 ]);
 
 /** 检索参数。 */
@@ -55,12 +76,6 @@ export interface SearchHit {
   name: string;
   /** 截断后的描述。 */
   description: string;
-  /** 截断后的使用时机。 */
-  whenToUse: string;
-  /** 所属文件夹名，未归组时为 null。 */
-  folder: string | null;
-  /** 匹配类型。 */
-  match: 'exact' | 'partial' | 'folder';
 }
 
 /** 一次检索的结果。 */
@@ -83,28 +98,69 @@ function compareName(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+/** 判断一个查询词是否只由汉字组成。 */
+const HAN_TERM = /^\p{Script=Han}+$/u;
+
+/** 中文词切分器。 */
+const WORD_SEGMENTER = new Intl.Segmenter('zh-CN', { granularity: 'word' });
+
 /**
  * 把查询拆成可检索的词。
- * 英文与数字按词切分并丢弃通用词；中文按二字组切分，两个字的中文词整体保留。
+ * 英文与数字保留复合形式并丢弃通用词；中文按词切分，连续单字词段生成相邻二字组以保留专有名词。
  */
 export function queryTerms(query: string): string[] {
   const text = normalize(query);
   const tokens = text.match(/[a-z0-9]+(?:[+#._-][a-z0-9]+)*|\p{Script=Han}+/gu) ?? [];
   const terms = new Set<string>();
+  const add = (term: string): void => {
+    if (!STOP_WORDS.has(term)) terms.add(term);
+  };
   for (const token of tokens) {
-    if (STOP_WORDS.has(token)) continue;
-    if (/\p{Script=Han}/u.test(token)) {
-      const chars = Array.from(token);
-      if (chars.length <= 2) terms.add(token);
-      else
-        for (let index = 0; index < chars.length - 1; index += 1) {
-          terms.add(chars.slice(index, index + 2).join(''));
-        }
-    } else {
-      terms.add(token);
+    if (!HAN_TERM.test(token)) {
+      add(token);
+      continue;
     }
+    const parts = [...WORD_SEGMENTER.segment(token)]
+      .filter((segment) => segment.isWordLike)
+      .map((segment) => segment.segment);
+    let singles: string[] = [];
+    const flushSingles = (): void => {
+      for (let index = 0; index < singles.length - 1; index += 1) {
+        add(`${singles[index] ?? ''}${singles[index + 1] ?? ''}`);
+      }
+      singles = [];
+    };
+    for (const part of parts) {
+      if (Array.from(part).length === 1) {
+        singles.push(part);
+      } else {
+        flushSingles();
+        add(part);
+      }
+    }
+    flushSingles();
   }
   return [...terms];
+}
+
+/**
+ * 统计查询词在字段文本中的出现次数。
+ * 英文数字与复合词按字母数字边界匹配，中文词按子串计数。
+ */
+function countOccurrences(text: string, term: string): number {
+  let count = 0;
+  let index = text.indexOf(term);
+  while (index !== -1) {
+    if (HAN_TERM.test(term)) {
+      count += 1;
+    } else {
+      const before = index === 0 ? '' : (text[index - 1] ?? '');
+      const after = text[index + term.length] ?? '';
+      if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) count += 1;
+    }
+    index = text.indexOf(term, index + term.length);
+  }
+  return count;
 }
 
 /** 按字符上限截断并加省略号。 */
@@ -117,49 +173,108 @@ export function shorten(value: string, maxLength: number): string {
   return chars.length <= maxLength ? chars.join('') : `${chars.slice(0, maxLength - 1).join('')}…`;
 }
 
+/** 广泛出现词的文档频率占比阈值。 */
+const BROAD_TERM_RATIO = 0.1;
+
+/** 判定广泛出现词所需的最小技能数。 */
+const BROAD_TERM_MIN_COUNT = 3;
+
+/** 专有词覆盖系数上限增量。 */
+const COVERAGE_WEIGHT = 0.5;
+
+/** 参与评分的字段文本。 */
+interface FieldText {
+  name: string;
+  whenToUse: string;
+  description: string;
+}
+
+/** 字段评分顺序与权重。 */
+const SCORED_FIELDS: readonly { key: keyof FieldText; weight: number }[] = [
+  { key: 'name', weight: FIELD_WEIGHTS.name },
+  { key: 'whenToUse', weight: FIELD_WEIGHTS.whenToUse },
+  { key: 'description', weight: FIELD_WEIGHTS.description },
+];
+
 /** 一条技能的命中评分。 */
 interface Scored {
   /** 技能。 */
   skill: SkillSummary;
-  /** 命中的查询词数量。 */
-  matched: number;
   /** 加权总分。 */
   score: number;
   /** 查询是否等于技能名。 */
   exactName: boolean;
 }
 
-/** 计算技能对一个查询词的得分。 */
-function scoreTerm(term: string, skill: SkillSummary): number {
-  const fields: [string, number][] = [
-    [normalize(skill.name), FIELD_WEIGHTS.name],
-    [normalize(skill.whenToUse ?? ''), FIELD_WEIGHTS.whenToUse],
-    [normalize(skill.description), FIELD_WEIGHTS.description],
-  ];
-  let best = 0;
-  for (const [text, weight] of fields) if (text.includes(term) && weight > best) best = weight;
-  return best;
+/** 判断字段文本是否包含查询词。 */
+function fieldContains(fields: FieldText, term: string): boolean {
+  return (
+    countOccurrences(fields.name, term) +
+      countOccurrences(fields.whenToUse, term) +
+      countOccurrences(fields.description, term) >
+    0
+  );
 }
 
 /** 对技能集合评分并按相关度排序。 */
 function scoreSkills(skills: readonly SkillSummary[], query: string): Scored[] {
+  const candidates = skills.filter(isModelInvocable);
   const terms = queryTerms(query);
   const exact = normalize(query).trim();
+  const fields = candidates.map((skill) => ({
+    name: normalize(skill.name),
+    whenToUse: normalize(skill.whenToUse ?? ''),
+    description: normalize(skill.description),
+  }));
+  const total = candidates.length;
+  const frequencies = new Map<string, number>();
+  for (const term of terms) {
+    let count = 0;
+    for (const field of fields) if (fieldContains(field, term)) count += 1;
+    frequencies.set(term, count);
+  }
+  const broadThreshold = Math.max(BROAD_TERM_MIN_COUNT, Math.ceil(total * BROAD_TERM_RATIO));
+  const specificTerms = terms.filter((term) => {
+    const frequency = frequencies.get(term) ?? 0;
+    return frequency > 0 && frequency < broadThreshold;
+  });
   const scored: Scored[] = [];
-  for (const skill of skills) {
-    if (!isModelInvocable(skill)) continue;
-    const scores = terms.map((term) => scoreTerm(term, skill));
-    const matched = scores.filter((score) => score > 0).length;
+  for (const [index, skill] of candidates.entries()) {
+    const field = fields[index];
+    if (field === undefined) continue;
     const exactName = normalize(skill.name) === exact;
-    if (!exactName && matched === 0) continue;
-    const score =
-      scores.reduce((sum, value) => sum + value, 0) + (exactName ? EXACT_NAME_BONUS : 0);
-    scored.push({ skill, matched, score, exactName });
+    let score = 0;
+    let matched = false;
+    let matchedSpecific = 0;
+    for (const term of terms) {
+      const frequency = frequencies.get(term) ?? 0;
+      if (frequency === 0) continue;
+      const idf = Math.log(1 + (total - frequency + 0.5) / (frequency + 0.5));
+      let best = 0;
+      for (const { key, weight } of SCORED_FIELDS) {
+        const tf = countOccurrences(field[key], term);
+        if (tf === 0) continue;
+        const value = weight * idf * (tf / (tf + 1));
+        if (value > best) best = value;
+      }
+      if (best === 0) continue;
+      score += best;
+      matched = true;
+      if (frequency < broadThreshold) matchedSpecific += 1;
+    }
+    if (!exactName && !matched) continue;
+    if (specificTerms.length > 0 && !exactName && matchedSpecific === 0) continue;
+    const coverage =
+      specificTerms.length > 0 ? 1 + COVERAGE_WEIGHT * (matchedSpecific / specificTerms.length) : 1;
+    scored.push({
+      skill,
+      exactName,
+      score: score * coverage + (exactName ? EXACT_NAME_BONUS : 0),
+    });
   }
   scored.sort(
     (a, b) =>
       Number(b.exactName) - Number(a.exactName) ||
-      b.matched - a.matched ||
       b.score - a.score ||
       compareName(a.skill.name, b.skill.name),
   );
@@ -167,18 +282,10 @@ function scoreSkills(skills: readonly SkillSummary[], query: string): Scored[] {
 }
 
 /** 生成一条检索结果。 */
-function toHit(
-  skill: SkillSummary,
-  folder: string | null,
-  match: SearchHit['match'],
-  maxLength: number,
-): SearchHit {
+function toHit(skill: SkillSummary, maxLength: number): SearchHit {
   return {
     name: skill.name,
     description: shorten(skill.description, maxLength),
-    whenToUse: shorten(skill.whenToUse ?? '', maxLength),
-    folder,
-    match,
   };
 }
 
@@ -192,7 +299,6 @@ export function rankSkills(
   options: SearchOptions,
 ): SearchResult {
   const maxLength = options.descriptionMaxLength ?? 320;
-  const index = folderIndex(options.folders);
   const scoped =
     options.folder === undefined
       ? undefined
@@ -209,9 +315,7 @@ export function rankSkills(
     const page = listed.slice(options.offset, options.offset + options.limit);
     return {
       total: listed.length,
-      results: page.map((skill) =>
-        toHit(skill, index.get(skill.name) ?? null, 'folder', maxLength),
-      ),
+      results: page.map((skill) => toHit(skill, maxLength)),
       more: options.offset + page.length < listed.length,
     };
   }
@@ -220,14 +324,7 @@ export function rankSkills(
   const page = scored.slice(options.offset, options.offset + options.limit);
   return {
     total: scored.length,
-    results: page.map(({ skill, matched, exactName }) =>
-      toHit(
-        skill,
-        index.get(skill.name) ?? null,
-        exactName || matched === queryTerms(trimmed).length ? 'exact' : 'partial',
-        maxLength,
-      ),
-    ),
+    results: page.map(({ skill }) => toHit(skill, maxLength)),
     more: options.offset + page.length < scored.length,
   };
 }
