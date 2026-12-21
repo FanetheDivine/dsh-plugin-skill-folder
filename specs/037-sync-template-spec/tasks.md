@@ -37,8 +37,8 @@
 
 **Independent Test**: `AGENTS.md` 与 `docs/development.md` 的流程描述与新版 7 步流程完全一致，无 `speckit-checklist`、`checklist-template.md` 或旧门禁残留。
 
-- [ ] T010 [P] [US2] 更新 `AGENTS.md` 的 `## 主流程` 表、`## 关于 issue 的说明` 与 `## 提交规则`
-- [ ] T011 [P] [US2] 更新 `docs/development.md` 的 `## Spec Kit 流程`、`## 维护 Spec Kit 流程` 与 `## 文件地图` 中的 `.specify/templates/` 说明
+- [X] T010 [P] [US2] 更新 `AGENTS.md` 的 `## 主流程` 表、`## 关于 issue 的说明` 与 `## 提交规则`
+- [X] T011 [P] [US2] 更新 `docs/development.md` 的 `## Spec Kit 流程`、`## 维护 Spec Kit 流程` 与 `## 文件地图` 中的 `.specify/templates/` 说明
 
 ---
 
