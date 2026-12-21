@@ -81,11 +81,11 @@ description: "Task list for Skill 检索相关度"
 
 **Purpose**: 同步文档、运行完整门禁并完成交付。
 
-- [ ] T018 [P] 更新 `docs/how-it-works.md` 的「检索」段落，记录分词、整词匹配、评分、通用词判断、过滤与精简输出。
-- [ ] T019 [P] 更新 `docs/known-risks.md`，记录 `Intl.Segmenter` 词边界随 ICU 版本变化与经验阈值风险。
-- [ ] T020 [P] 更新 `CHANGELOG.md` 的 `Unreleased` 条目，记录检索相关度修复与返回字段精简。
-- [ ] T021 运行 `pnpm format && pnpm run full-check`，确认 typecheck、lint、代码单测、构建与产物测试全部通过。
-- [ ] T022 按 `quickstart.md` 完成行为抽查与回归确认，勾选 `tasks.md` 并提交实现阶段。
+- [x] T018 [P] 更新 `docs/how-it-works.md` 的「检索」段落，记录分词、整词匹配、评分、通用词判断、过滤与精简输出。
+- [x] T019 [P] 更新 `docs/known-risks.md`，记录 `Intl.Segmenter` 词边界随 ICU 版本变化与经验阈值风险。
+- [x] T020 [P] 更新 `CHANGELOG.md` 的 `Unreleased` 条目，记录检索相关度修复与返回字段精简。
+- [x] T021 运行 `pnpm format && pnpm run full-check`，确认 typecheck、lint、代码单测、构建与产物测试全部通过。
+- [x] T022 按 `quickstart.md` 完成行为抽查与回归确认，勾选 `tasks.md` 并提交实现阶段。
 - [ ] T023 推送分支、创建 PR、等待 CI 并合并到 `main`。
 
 ---
