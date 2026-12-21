@@ -49,9 +49,9 @@ description: "Task list for aligning the skill-folder config page UI with DSH na
 
 **Independent Test**: `[Unit: Function I/O]` 视图筛选/折叠/菜单/提示文案纯函数单测通过；`[Real-Device: DSH]` 卡片行内编辑、危险删除按钮、技能条目 Tooltip、拖拽蓝边高亮与限高细滚动条均表现自然。
 
-- [ ] T007 [P] [US2] Refactor `SkillChip` to use `--dsw-alias-bg-module-platform` pill surface, native `Tooltip` driven by `skillTooltipText`, transparent hoverable move trigger, and soft warning styling for missing skills in `src/client/skill-chip.tsx`
-- [ ] T008 [P] [US2] Refactor `FolderCard` into a lightweight DSH settings card with frameless-until-hover/focus inline name and description inputs (clear border when empty or invalid), frameless inline red validation text, `Tag` member badge, icon-only danger-hover delete button wrapped in `Tooltip`, and separated scrollable member list in `src/client/folder-card.tsx`
-- [ ] T009 [US2] Update folders section header (native `Tag` count + `Button` toggle-all), dashed empty state card, max-two-column responsive grid (`minmax(min(100%, 380px), 1fr)`), and `UngroupedArea` drop zone with DSH blue drop highlight in `src/client/folder-page.tsx`
+- [X] T007 [P] [US2] Refactor `SkillChip` to use `--dsw-alias-bg-module-platform` pill surface, native `Tooltip` driven by `skillTooltipText`, transparent hoverable move trigger, and soft warning styling for missing skills in `src/client/skill-chip.tsx`
+- [X] T008 [P] [US2] Refactor `FolderCard` into a lightweight DSH settings card with frameless-until-hover/focus inline name and description inputs (clear border when empty or invalid), frameless inline red validation text, `Tag` member badge, icon-only danger-hover delete button wrapped in `Tooltip`, and separated scrollable member list in `src/client/folder-card.tsx`
+- [X] T009 [US2] Update folders section header (native `Tag` count + `Button` toggle-all), dashed empty state card, max-two-column responsive grid (`minmax(min(100%, 380px), 1fr)`), and `UngroupedArea` drop zone with DSH blue drop highlight in `src/client/folder-page.tsx`
 
 **Checkpoint**: 文件夹卡片、未分组区与技能条目的视觉层次与交互细节全面对齐 DSH。
 

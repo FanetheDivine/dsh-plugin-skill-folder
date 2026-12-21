@@ -53,24 +53,7 @@ import {
 } from './folder-view.ts';
 import type { NS } from './locales.ts';
 import { SkillChip } from './skill-chip.tsx';
-import {
-  badgeStyle,
-  cardActiveStyle,
-  cardStyle,
-  chipListStyle,
-  dividerStyle,
-  emptyFoldersStyle,
-  folderGridStyle,
-  folderSectionStyle,
-  hintStyle,
-  optionsGridStyle,
-  pageStyleText,
-  sectionActionsStyle,
-  sectionHeaderStyle,
-  sectionTitleGroupStyle,
-  sectionTitleStyle,
-  textButtonStyle,
-} from './styles.ts';
+import { dividerStyle, optionsGridStyle, pageStyleText, sectionTitleStyle } from './styles.ts';
 
 /** 配置页注入值：表单动作加技能列表读取。 */
 export interface FolderPageInjectedWithLoader extends FolderPageInjected {
@@ -174,17 +157,20 @@ function UngroupedArea(props: {
   return (
     <section
       ref={setNodeRef}
-      style={isOver ? cardActiveStyle : cardStyle}
+      className="sf-ungrouped-card"
+      data-drop-over={isOver ? 'true' : undefined}
       data-ungrouped
       aria-label={props.t('ungrouped.title')}
     >
-      <div style={sectionHeaderStyle}>
-        <h3 style={sectionTitleStyle}>{props.t('ungrouped.title')}</h3>
-        <span style={badgeStyle}>{String(props.names.length)}</span>
+      <div className="sf-section-header">
+        <div className="sf-section-title-group">
+          <h3 className="sf-section-title">{props.t('ungrouped.title')}</h3>
+          <Tag tone="neutral">{String(props.names.length)}</Tag>
+        </div>
       </div>
-      <div style={chipListStyle}>
+      <div className="sf-chip-list">
         {props.names.length === 0 ? (
-          <span style={hintStyle}>{props.emptyText}</span>
+          <span className="sf-muted">{props.emptyText}</span>
         ) : (
           props.names.map((name) => (
             <SkillChip
@@ -499,34 +485,32 @@ export function FolderPage(props: FolderPageProps) {
         ) : null}
 
         <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-          <section style={folderSectionStyle} aria-label={t('page.folders')}>
-            <div style={sectionHeaderStyle}>
-              <div style={sectionTitleGroupStyle}>
-                <h3 style={sectionTitleStyle}>{t('page.folders')}</h3>
-                <span style={badgeStyle}>{String(folders.length)}</span>
+          <section className="sf-section" aria-label={t('page.folders')}>
+            <div className="sf-section-header">
+              <div className="sf-section-title-group">
+                <h3 className="sf-section-title">{t('page.folders')}</h3>
+                <Tag tone="neutral">{String(folders.length)}</Tag>
               </div>
               {folders.length > 0 ? (
-                <div style={sectionActionsStyle}>
-                  <button
-                    type="button"
-                    style={textButtonStyle}
-                    data-folder-toggle-all
-                    onClick={() => {
-                      setCollapsed((current) => toggleAllFoldersCollapsed(folders.length, current));
-                    }}
-                  >
-                    {t(allCollapsed ? 'folder.expandAll' : 'folder.collapseAll')}
-                  </button>
-                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  data-folder-toggle-all
+                  onClick={() => {
+                    setCollapsed((current) => toggleAllFoldersCollapsed(folders.length, current));
+                  }}
+                >
+                  {t(allCollapsed ? 'folder.expandAll' : 'folder.collapseAll')}
+                </Button>
               ) : null}
             </div>
             {folders.length === 0 ? (
-              <div style={emptyFoldersStyle} data-folders-empty>
+              <div className="sf-empty-folders" data-folders-empty>
                 <IconFolderOpenOutlineRegular size={16} />
-                <span style={hintStyle}>{t('folder.emptyList')}</span>
+                <span>{t('folder.emptyList')}</span>
               </div>
             ) : (
-              <div style={folderGridStyle} data-skill-folder-grid>
+              <div className="sf-folder-grid" data-skill-folder-grid>
                 {folders.map((folder, index) => (
                   <FolderCard
                     // 下标稳定：名称编辑时卡片不重建，输入框保持焦点
