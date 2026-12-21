@@ -10,10 +10,10 @@
 
 **Independent Test**: `.specify/templates/` 下 5 个模板文件与模板 `be1267f` diff 为空，`checklist-template.md` 不存在。
 
-- [ ] T001 [US2] 删除 `.specify/templates/checklist-template.md`
-- [ ] T002 [P] [US2] 从模板新增 `.specify/templates/research-template.md`
-- [ ] T003 [P] [US2] 按模板版本更新 `.specify/templates/spec-template.md`
-- [ ] T004 [P] [US2] 按模板版本更新 `.specify/templates/plan-template.md`
+- [X] T001 [US2] 删除 `.specify/templates/checklist-template.md`
+- [X] T002 [P] [US2] 从模板新增 `.specify/templates/research-template.md`
+- [X] T003 [P] [US2] 按模板版本更新 `.specify/templates/spec-template.md`
+- [X] T004 [P] [US2] 按模板版本更新 `.specify/templates/plan-template.md`
 
 ---
 
