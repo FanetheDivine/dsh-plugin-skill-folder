@@ -38,6 +38,7 @@
 ## Review Record
 
 - 2026-12-21 | Decision: Approved | Scope: current full document | Open items: none | Risks: 通用词与动作词判定含经验性阈值；示例查询的结果总数会变化；用户明确要求自行推进到合并 PR
+- 2026-12-21 | Decision: Approved | Scope: current full document | Open items: none | Risks: 同前；修正 SC-002 以覆盖查询中合法的英文词 `message`
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -133,7 +134,7 @@ Agent 继续使用既有的准确名称搜索、按文件夹列出、分页、�
 ### Measurable Outcomes
 
 - **SC-001**: 在包含 `lark-*`、`arkcli-*`、`blueai-*` 等 80 个以上技能的目录中搜索「读取飞书消息内容 获取消息图片 message get」，`lark-im` 排在结果第一位，且结果不包含仅由 `get` 子串或只命中「飞书」「获取」触发的技能。
-- **SC-002**: 同一查询的结果总数不超过 10 条，且每条结果都至少命中「消息」「图片」「内容」之一。
+- **SC-002**: 同一查询的结果总数不超过 10 条，且每条结果都至少命中查询中的「消息」「图片」「内容」「message」之一。
 - **SC-003**: 构造的技能集合中，只命中一个稀有词的技能排在只命中多个常见词的技能之前；只命中通用动作词的技能不出现。
 - **SC-004**: 构造的技能描述中，`get` 不命中 `target` 或 `widget`，`message` 命中独立词 `message`；搜索「获取消息」不命中只包含「取消」的技能。
 - **SC-005**: 现有检索与工具单测全部通过，准确名称、文件夹列出、分页、摘要截断、模型可调用过滤与稳定排序的验收场景无回归。
