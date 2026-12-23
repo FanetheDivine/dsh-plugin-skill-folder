@@ -43,8 +43,8 @@ description: "Task list for 038-sync-template-updates"
 
 ### Implementation & Verification for User Story 2
 
-- [ ] T006 [US2] 更新 `package.json` 的 `scripts.dev` 为 `tsdown --watch --logLevel warn` 与 `scripts.build` 为 `tsdown --logLevel warn && tsc -p tsconfig.build.json && pnpm run test:dist --reporter=minimal --silent=passed-only`
-- [ ] T007 [US2] 按 `specs/038-sync-template-updates/quickstart.md` 第 3 步实测 `pnpm run build` 与 `pnpm run dev` 的安静输出与产物生成
+- [X] T006 [US2] 更新 `package.json` 的 `scripts.dev` 为 `tsdown --watch --logLevel warn` 与 `scripts.build` 为 `tsdown --logLevel warn && tsc -p tsconfig.build.json && pnpm run test:dist --reporter=minimal --silent=passed-only`
+- [X] T007 [US2] 按 `specs/038-sync-template-updates/quickstart.md` 第 3 步实测 `pnpm run build` 与 `pnpm run dev` 的安静输出与产物生成
 
 **Checkpoint**: `dev` 与 `build` 输出收紧完成并实测通过。
 
