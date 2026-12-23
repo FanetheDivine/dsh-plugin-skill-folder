@@ -54,8 +54,8 @@ description: "Task list for 038-sync-template-updates"
 
 **Purpose**: 补充变更记录、审查合规性并执行全量质量门禁。
 
-- [ ] T008 更新 `CHANGELOG.md`，在 `## Unreleased` → `### Changed` 下新增本次同步的两项变更条目
-- [ ] T009 复核宪章原则 II、IV、V、VII 合规性并执行 `pnpm format && pnpm run full-check`，确认退出码为 0
+- [X] T008 更新 `CHANGELOG.md`，在 `## Unreleased` → `### Changed` 下新增本次同步的两项变更条目
+- [X] T009 复核宪章原则 II、IV、V、VII 合规性并执行 `pnpm format && pnpm run full-check`，确认退出码为 0
 
 ---
 
