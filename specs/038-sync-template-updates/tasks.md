@@ -25,11 +25,11 @@ description: "Task list for 038-sync-template-updates"
 
 ### Implementation & Verification for User Story 1
 
-- [ ] T001 [US1] 将 `.specify/scripts/wait-ci-run.sh` 迁移至 `.dsh/skills/release/scripts/wait-ci-run.sh` 并移除原文件
-- [ ] T002 [P] [US1] 新增 `.dsh/skills/release/scripts/wait-npm-version.sh`，默认读取仓库根目录 `package.json` 的包名与版本轮询 npm
-- [ ] T003 [P] [US1] 更新 `.dsh/skills/release/SKILL.md`，改为相对路径调用 `./scripts/wait-ci-run.sh <run-id>` 与 `./scripts/wait-npm-version.sh` 并更新超时处理说明
-- [ ] T004 [P] [US1] 更新 `docs/development.md`，从 `.specify/scripts/` 脚本列表中移除 `wait-ci-run.sh`
-- [ ] T005 [US1] 按 `specs/038-sync-template-updates/quickstart.md` 第 1、2 步实测 `.dsh/skills/release/scripts/wait-ci-run.sh` 与 `.dsh/skills/release/scripts/wait-npm-version.sh`
+- [X] T001 [US1] 将 `.specify/scripts/wait-ci-run.sh` 迁移至 `.dsh/skills/release/scripts/wait-ci-run.sh` 并移除原文件
+- [X] T002 [P] [US1] 新增 `.dsh/skills/release/scripts/wait-npm-version.sh`，默认读取仓库根目录 `package.json` 的包名与版本轮询 npm
+- [X] T003 [P] [US1] 更新 `.dsh/skills/release/SKILL.md`，改为相对路径调用 `./scripts/wait-ci-run.sh <run-id>` 与 `./scripts/wait-npm-version.sh` 并更新超时处理说明
+- [X] T004 [P] [US1] 更新 `docs/development.md`，从 `.specify/scripts/` 脚本列表中移除 `wait-ci-run.sh`
+- [X] T005 [US1] 按 `specs/038-sync-template-updates/quickstart.md` 第 1、2 步实测 `.dsh/skills/release/scripts/wait-ci-run.sh` 与 `.dsh/skills/release/scripts/wait-npm-version.sh`
 
 **Checkpoint**: 发布轮询脚本迁移、新增与文档同步完成并通过桩脚本实测。
 
