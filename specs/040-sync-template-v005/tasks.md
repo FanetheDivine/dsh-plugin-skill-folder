@@ -54,12 +54,12 @@ description: "Task list for syncing template v0.0.5 workflow and real-device-tes
 
 ### Implementation for User Story 2
 
-- [ ] T007 [P] [US2] 同步推送占号分支前检查目标 `worktrees/<NNN>-<slug>` 目录是否存在及失败清理逻辑 in `.specify/scripts/create-worktree.sh`
-- [ ] T008 [P] [US2] 同步已注册关联 worktree 校验、`core.longpaths=true`、错误输出保留、`fs.rmSync` 重试与先本地后远程清理逻辑 in `.specify/scripts/finish-worktree.sh`
-- [ ] T009 [P] [US2] 同步每轮循环单次 `node -e` 解析与直接换行输出 in `.specify/scripts/wait-pr-checks.sh`
-- [ ] T010 [P] [US2] 同步记录初始 `reviewDecision`、过滤 bot 评论与每轮单次 `node -e` 解析 in `.specify/scripts/wait-pr-merge.sh`
-- [ ] T011 [P] [US2] 同步每轮循环单次 `node -e` 解析与直接换行输出 in `.dsh/skills/release/scripts/wait-ci-run.sh`
-- [ ] T012 [US2] 运行隔离临时 Git 仓库与模拟 `WORKTREE_GH` 桩脚本测试验证 `T007`–`T011` 全部边界条件与退出码
+- [X] T007 [P] [US2] 同步推送占号分支前检查目标 `worktrees/<NNN>-<slug>` 目录是否存在及失败清理逻辑 in `.specify/scripts/create-worktree.sh`
+- [X] T008 [P] [US2] 同步已注册关联 worktree 校验、`core.longpaths=true`、错误输出保留、`fs.rmSync` 重试与先本地后远程清理逻辑 in `.specify/scripts/finish-worktree.sh`
+- [X] T009 [P] [US2] 同步每轮循环单次 `node -e` 解析与直接换行输出 in `.specify/scripts/wait-pr-checks.sh`
+- [X] T010 [P] [US2] 同步记录初始 `reviewDecision`、过滤 bot 评论与每轮单次 `node -e` 解析 in `.specify/scripts/wait-pr-merge.sh`
+- [X] T011 [P] [US2] 同步每轮循环单次 `node -e` 解析与直接换行输出 in `.dsh/skills/release/scripts/wait-ci-run.sh`
+- [X] T012 [US2] 运行隔离临时 Git 仓库与模拟 `WORKTREE_GH` 桩脚本测试验证 `T007`–`T011` 全部边界条件与退出码
 
 **Checkpoint**: User Story 2 完成，工作流创建/清理与轮询脚本加固生效。
 
