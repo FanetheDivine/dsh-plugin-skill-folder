@@ -86,9 +86,9 @@ description: "Task list for syncing template v0.0.5 workflow and real-device-tes
 
 **Purpose**: 更新变更日志、复核宪章合规性并执行全仓交付门禁
 
-- [ ] T017 [P] 在 `## Unreleased` 记录本次模板 `v0.0.5` 工作流与实机脚本同步摘要 in `CHANGELOG.md`
-- [ ] T018 对照 `.specify/constitution.md` 原则 II、III、IV、V、VII 核查变更合规性与定制保留完整性 in `specs/040-sync-template-v005/plan.md`
-- [ ] T019 执行 `specs/040-sync-template-v005/quickstart.md` 全部检查并运行 `pnpm format && pnpm run full-check`
+- [X] T017 [P] 在 `## Unreleased` 记录本次模板 `v0.0.5` 工作流与实机脚本同步摘要 in `CHANGELOG.md`
+- [X] T018 对照 `.specify/constitution.md` 原则 II、III、IV、V、VII 核查变更合规性与定制保留完整性 in `specs/040-sync-template-v005/plan.md`
+- [X] T019 执行 `specs/040-sync-template-v005/quickstart.md` 全部检查并运行 `pnpm format && pnpm run full-check`
 
 ---
 
