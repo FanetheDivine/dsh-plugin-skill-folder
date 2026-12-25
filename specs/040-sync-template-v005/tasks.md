@@ -37,10 +37,10 @@ description: "Task list for syncing template v0.0.5 workflow and real-device-tes
 
 ### Implementation for User Story 1
 
-- [ ] T003 [P] [US1] 更新 `RDT_GUI_URL` 缺失报错提示为 `.dsh/skills/real-device-test/scripts/gui-up.sh <profile名>` 并保留 `C1`–`C8` 定制用例 in `.dsh/skills/real-device-test/scripts/browser-test.mjs`
-- [ ] T004 [P] [US1] 更新 `setup-env.sh --export` 调用示例为直接执行方式并保留插件陷阱条目 in `.dsh/skills/real-device-test/references/pitfalls.md`
-- [ ] T005 [P] [US1] 更新阶段 1/3/4 命令块为直接执行 `setup-env.sh --export`、`gui-up.sh` 与 `gui-down.sh --clean` 并保留插件 `B0`–`B9`/`C1`–`C8` 用例与隔离全局技能说明 in `.dsh/skills/real-device-test/SKILL.md`
-- [ ] T006 [US1] 验证 `.specify/scripts/*.sh` 与 `.dsh/skills/release/scripts/*.sh` 直接执行 `--help` 退出码为 `0` 且无 `bash <script>.sh` 残留调用
+- [X] T003 [P] [US1] 更新 `RDT_GUI_URL` 缺失报错提示为 `.dsh/skills/real-device-test/scripts/gui-up.sh <profile名>` 并保留 `C1`–`C8` 定制用例 in `.dsh/skills/real-device-test/scripts/browser-test.mjs`
+- [X] T004 [P] [US1] 更新 `setup-env.sh --export` 调用示例为直接执行方式并保留插件陷阱条目 in `.dsh/skills/real-device-test/references/pitfalls.md`
+- [X] T005 [P] [US1] 更新阶段 1/3/4 命令块为直接执行 `setup-env.sh --export`、`gui-up.sh` 与 `gui-down.sh --clean` 并保留插件 `B0`–`B9`/`C1`–`C8` 用例与隔离全局技能说明 in `.dsh/skills/real-device-test/SKILL.md`
+- [X] T006 [US1] 验证 `.specify/scripts/*.sh` 与 `.dsh/skills/release/scripts/*.sh` 直接执行 `--help` 退出码为 `0` 且无 `bash <script>.sh` 残留调用
 
 **Checkpoint**: User Story 1 完成，实机文档与直接调用提示已对齐且插件定制完好。
 
