@@ -22,8 +22,8 @@ description: "Task list for syncing template v0.0.5 workflow and real-device-tes
 
 **Purpose**: 确认同步基线与文件清单，补齐仓库既有脚本的 Git 索引可执行权限位
 
-- [ ] T001 核对 `.specify/scripts/`、`.dsh/skills/release/scripts/` 与 `.dsh/skills/real-device-test/` 待同步文件清单及当前定制边界 in `specs/040-sync-template-v005/research.md`
-- [ ] T002 为 6 个 `.sh` 脚本补齐 Git 索引 `100755` 权限位（`.dsh/skills/real-device-test/scripts/gui-down.sh`、`.dsh/skills/release/scripts/wait-ci-run.sh`、`.dsh/skills/release/scripts/wait-npm-version.sh`、`.specify/scripts/sync-baseline.sh`、`.specify/scripts/wait-pr-checks.sh`、`.specify/scripts/wait-pr-merge.sh`）
+- [X] T001 核对 `.specify/scripts/`、`.dsh/skills/release/scripts/` 与 `.dsh/skills/real-device-test/` 待同步文件清单及当前定制边界 in `specs/040-sync-template-v005/research.md`
+- [X] T002 为 6 个 `.sh` 脚本补齐 Git 索引 `100755` 权限位（`.dsh/skills/real-device-test/scripts/gui-down.sh`、`.dsh/skills/release/scripts/wait-ci-run.sh`、`.dsh/skills/release/scripts/wait-npm-version.sh`、`.specify/scripts/sync-baseline.sh`、`.specify/scripts/wait-pr-checks.sh`、`.specify/scripts/wait-pr-merge.sh`）
 
 **Checkpoint**: 全部目标 `.sh` 脚本具备可执行位记录，可分用户故事推进同步。
 
