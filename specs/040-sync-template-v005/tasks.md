@@ -73,10 +73,10 @@ description: "Task list for syncing template v0.0.5 workflow and real-device-tes
 
 ### Implementation for User Story 3
 
-- [ ] T013 [P] [US3] 同步 `#!/usr/bin/env bash`、`--help`、默认 `$RDT_PROFILE` 与 `--clean` 隔离不变量校验及运行目录清理 in `.dsh/skills/real-device-test/scripts/gui-down.sh`
-- [ ] T014 [P] [US3] 同步 `#!/usr/bin/env bash`、`--help`、默认 `$RDT_PROFILE` 与直接调用 `gui-down.sh` in `.dsh/skills/real-device-test/scripts/gui-up.sh`
-- [ ] T015 [P] [US3] 合并更新 `#!/usr/bin/env bash`、`--help`、`--profile`、默认当前目录与直接调用提示，同时保留 `--from-default-profile web`、`folders: []` 与 `rdt-alpha`/`rdt-beta` 全局技能预置 in `.dsh/skills/real-device-test/scripts/setup-env.sh`
-- [ ] T016 [US3] 验证 `setup-env.sh`、`gui-up.sh`、`gui-down.sh` 的 `--help`、缺参退出码与 `gui-down.sh --clean` 安全拦截和清理行为
+- [X] T013 [P] [US3] 同步 `#!/usr/bin/env bash`、`--help`、默认 `$RDT_PROFILE` 与 `--clean` 隔离不变量校验及运行目录清理 in `.dsh/skills/real-device-test/scripts/gui-down.sh`
+- [X] T014 [P] [US3] 同步 `#!/usr/bin/env bash`、`--help`、默认 `$RDT_PROFILE` 与直接调用 `gui-down.sh` in `.dsh/skills/real-device-test/scripts/gui-up.sh`
+- [X] T015 [P] [US3] 合并更新 `#!/usr/bin/env bash`、`--help`、`--profile`、默认当前目录与直接调用提示，同时保留 `--from-default-profile web`、`folders: []` 与 `rdt-alpha`/`rdt-beta` 全局技能预置 in `.dsh/skills/real-device-test/scripts/setup-env.sh`
+- [X] T016 [US3] 验证 `setup-env.sh`、`gui-up.sh`、`gui-down.sh` 的 `--help`、缺参退出码与 `gui-down.sh --clean` 安全拦截和清理行为
 
 **Checkpoint**: User Story 3 完成，实机测试脚本 CLI 简化与 `--clean` 防护全部可用。
 
