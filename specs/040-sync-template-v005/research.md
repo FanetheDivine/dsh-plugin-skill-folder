@@ -25,3 +25,20 @@
   - 原则 III：`CHANGELOG.md` 需在 `## Unreleased` 记录本次工作流与实机脚本同步摘要。
   - 原则 V：仓库内全部提交文件仅使用仓库相对路径或公开引用，不写入本机绝对路径。
   - 原则 VII：轮询脚本单次解析输出与实机脚本提示输出保持克制且可在非 TTY 环境下安全执行。
+
+## Technical Decisions
+
+### Decision 1: 同步范围与定制保留策略
+
+- **Decision**: 将模板 `0.0.4` 至 `0.0.5`（`docs/041` 与 `fix/042`）的变更按文件归属分两类同步：9 个无定制脚本直接同步并设置 `100755` 权限；4 个含插件定制文件（`real-device-test/SKILL.md`、`pitfalls.md`、`browser-test.mjs`、`setup-env.sh`）以三方增量合入模板变更，完整保留插件专属定制。
+- **Rationale**: 沿用先前 `123398e` 同步模式，避免模板通用示例（`demo_echo`、`prefix: rdt`）覆盖 `dsh-plugin-skill-folder` 的隔离全局技能、preset 会话校验与配置页浏览器用例。
+- **Alternatives considered**:
+  - 整文件覆盖后手工恢复定制：易遗漏 `browser-test.mjs`、`pitfalls.md` 与 `SKILL.md` 的多处用例断言。
+  - 仅合入工作流脚本不更新实机脚本：会丢失 `setup-env.sh`、`gui-up.sh`、`gui-down.sh` 的默认参数、`--help` 与 `--clean` 安全清理能力。
+
+### Decision 2: 历史 specs 与仓库发布产物处理
+
+- **Decision**: 冻结历史 `specs/` 目录，仅维护本次 `specs/040-sync-template-v005/` 与 `CHANGELOG.md` 的 `## Unreleased`，不改动 `package.json`、`src/`、`tests/` 与 `.dsh/skills/release/SKILL.md`。
+- **Rationale**: 先前同步提交 `c6ee494`、`d185ee0`、`123398e` 均保持历史 `specs/` 冻结且仅同步有效工具链与文档；插件源码与行为测试未变化。
+- **Alternatives considered**:
+  - 批量改写历史 `specs/*/quickstart.md` 中的旧命令示例：超出有效工具链同步范围且扰动历史快照。
