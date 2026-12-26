@@ -49,12 +49,12 @@ description: "Task list for DSH 0.4.0-rc.1 upgrade"
 
 ### Tests for User Story 2
 
-- [ ] T006 [US2] 针对 `0.4.0-rc.1` 类型定义执行 `pnpm typecheck`、`pnpm lint` 与 `pnpm test:code`，确认函数边界单测与类型兼容性，路径 `tests/`
+- [X] T006 [US2] 针对 `0.4.0-rc.1` 类型定义执行 `pnpm typecheck`、`pnpm lint` 与 `pnpm test:code`，确认函数边界单测与类型兼容性，路径 `tests/`
 
 ### Implementation for User Story 2
 
-- [ ] T007 [US2] 核对已安装的 `node_modules/@deepseek-ai/*` 类型声明与导出，检查 `src/types.ts`、`src/index.ts`、`src/catalog.ts`、`src/search-tool.ts`、`src/routes.ts`、`src/client/index.ts` 与 `tsdown.config.ts` 的兼容与更优 API 可行性；若存在兼容问题或更优官方 API，则最小化调整对应源码并同步更新 `tests/` 与 `specs/042-upgrade-dsh-0-4-0-rc1/research.md`
-- [ ] T008 [US2] 运行 `pnpm format && pnpm run full-check` 验证源码检查、全量打包与产物测试全部通过，路径 `package.json`
+- [X] T007 [US2] 核对已安装的 `node_modules/@deepseek-ai/*` 类型声明与导出，检查 `src/types.ts`、`src/index.ts`、`src/catalog.ts`、`src/search-tool.ts`、`src/routes.ts`、`src/client/index.ts` 与 `tsdown.config.ts` 的兼容与更优 API 可行性；若存在兼容问题或更优官方 API，则最小化调整对应源码并同步更新 `tests/` 与 `specs/042-upgrade-dsh-0-4-0-rc1/research.md`
+- [X] T008 [US2] 运行 `pnpm format && pnpm run full-check` 验证源码检查、全量打包与产物测试全部通过，路径 `package.json`
 
 **Checkpoint**: User Story 2 完成，代码与构建产物在 `0.4.0-rc.1` 下零兼容错误。
 
