@@ -18,7 +18,7 @@
 
 **Purpose**: 在更新源码前准备测试桩对 `workingDirectory.host` 与 `execHostPolicy` 的扩展能力
 
-- [ ] T002 扩展测试上下文桩以支持可选 `workingDirectory.host` 与 `execHostPolicy.canSwitchHosts` 注入（`tests/support/plugin-ctx.ts`）
+- [X] T002 扩展测试上下文桩以支持可选 `workingDirectory.host` 与 `execHostPolicy.canSwitchHosts` 注入（`tests/support/plugin-ctx.ts`）
 
 **Checkpoint**: 基础测试桩就绪，可推进各 User Story 实施
 
