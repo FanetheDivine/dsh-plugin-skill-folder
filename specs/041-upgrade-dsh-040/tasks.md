@@ -53,13 +53,13 @@
 
 ### Tests for User Story 2
 
-- [ ] T008 [P] [US2] 编写 `isUsableOnHost` 与跨主机 `isGlobalSummary` 边界单测（`tests/skills.test.ts`）
-- [ ] T009 [P] [US2] 编写 `agent/pre-step` 与 `skill_search` 在非本地执行主机与缺省回退路径的集成单测（`tests/plugin.test.ts`）
+- [X] T008 [P] [US2] 编写 `isUsableOnHost` 与跨主机 `isGlobalSummary` 边界单测（`tests/skills.test.ts`）
+- [X] T009 [P] [US2] 编写 `agent/pre-step` 与 `skill_search` 在非本地执行主机与缺省回退路径的集成单测（`tests/plugin.test.ts`）
 
 ### Implementation for User Story 2
 
-- [ ] T010 [US2] 在技能模型模块定义 `SkillResourceBase`（`SkillResourceBase.kind`、`SkillResourceBase.path`、`SkillResourceBase.host`、`SkillResourceBase.url`、`SkillResourceBase.description`）与 `SkillLookupContext`（`SkillLookupContext.cwd`、`SkillLookupContext.host`、`SkillLookupContext.hostIsOnlyMachine`、`SkillLookupContext.scope`、`SkillLookupContext.signal`），并实现 `isUsableOnHost` 与跨主机 `isGlobalSummary`（见 `specs/041-upgrade-dsh-040/data-model.md`，`src/skills.ts`）
-- [ ] T011 [US2] 在插件入口实现 `resolveSkillLookup` 并更新 `readSkills` 与 `agent/pre-step` 透传 `SkillLookupContext.cwd`、`SkillLookupContext.host`、`SkillLookupContext.hostIsOnlyMachine`、`SkillLookupContext.scope`、`SkillLookupContext.signal` 并按 `isUsableOnHost` 过滤（见 `specs/041-upgrade-dsh-040/data-model.md`，`src/index.ts`）
+- [X] T010 [US2] 在技能模型模块定义 `SkillResourceBase`（`SkillResourceBase.kind`、`SkillResourceBase.path`、`SkillResourceBase.host`、`SkillResourceBase.url`、`SkillResourceBase.description`）与 `SkillLookupContext`（`SkillLookupContext.cwd`、`SkillLookupContext.host`、`SkillLookupContext.hostIsOnlyMachine`、`SkillLookupContext.scope`、`SkillLookupContext.signal`），并实现 `isUsableOnHost` 与跨主机 `isGlobalSummary`（见 `specs/041-upgrade-dsh-040/data-model.md`，`src/skills.ts`）
+- [X] T011 [US2] 在插件入口实现 `resolveSkillLookup` 并更新 `readSkills` 与 `agent/pre-step` 透传 `SkillLookupContext.cwd`、`SkillLookupContext.host`、`SkillLookupContext.hostIsOnlyMachine`、`SkillLookupContext.scope`、`SkillLookupContext.signal` 并按 `isUsableOnHost` 过滤（见 `specs/041-upgrade-dsh-040/data-model.md`，`src/index.ts`）
 
 **Checkpoint**: 非本地执行主机适配完成，`pnpm check` 全绿
 
