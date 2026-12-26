@@ -68,13 +68,13 @@ description: "Task list for DSH 0.4.0-rc.1 upgrade"
 
 ### Real-Device Tests for User Story 3
 
-- [ ] T009 [US3] 执行 `.dsh/skills/real-device-test/scripts/setup-env.sh --export` 与 `run-test.mjs` 验证 `0.4.0-rc.1` 宿主装载（A1）与后端链路（B0–B9），路径 `.dsh/skills/real-device-test/scripts/run-test.mjs`
-- [ ] T010 [US3] 执行 `gui-up.sh` 与 `browser-test.mjs` 验证隔离 GUI 前端交互（C1–C8）与控制台零报错，并执行 `gui-down.sh --clean` 清理隔离环境，路径 `.dsh/skills/real-device-test/scripts/browser-test.mjs`
+- [X] T009 [US3] 执行 `.dsh/skills/real-device-test/scripts/setup-env.sh --export` 与 `run-test.mjs` 验证 `0.4.0-rc.1` 宿主装载（A1）与后端链路（B0–B9），路径 `.dsh/skills/real-device-test/scripts/run-test.mjs`
+- [X] T010 [US3] 执行 `gui-up.sh` 与 `browser-test.mjs` 验证隔离 GUI 前端交互（C1–C8）与控制台零报错，并执行 `gui-down.sh --clean` 清理隔离环境，路径 `.dsh/skills/real-device-test/scripts/browser-test.mjs`
 
 ### Implementation for User Story 3
 
-- [ ] T011 [US3] 若实机测试发现任何宿主漂移或交互问题，在对应源码模块修复并补充单元测试后重新执行 T008–T010；无问题时确认无遗留临时文件，路径 `src/`、`tests/`
-- [ ] T012 [US3] 更新 `CHANGELOG.md` 的 `## Unreleased` 条目记录本次升级至 DSH `0.4.0-rc.1` 与验证结果，按需同步 `docs/`，路径 `CHANGELOG.md`
+- [X] T011 [US3] 若实机测试发现任何宿主漂移或交互问题，在对应源码模块修复并补充单元测试后重新执行 T008–T010；无问题时确认无遗留临时文件，路径 `src/`、`tests/`
+- [X] T012 [US3] 更新 `CHANGELOG.md` 的 `## Unreleased` 条目记录本次升级至 DSH `0.4.0-rc.1` 与验证结果，按需同步 `docs/`，路径 `CHANGELOG.md`
 
 **Checkpoint**: User Story 3 完成，实机端到端与文档同步全部达标。
 
