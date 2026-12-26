@@ -15,7 +15,7 @@ description: "Task list for DSH 0.4.0-rc.1 upgrade"
 
 **Purpose**: 确认当前工作区基线与目标宿主包元信息
 
-- [ ] T001 核对 npm 上 `@deepseek-ai/dsh@0.4.0-rc.1` 的直接与传递 `@deepseek-ai/*` 依赖清单，记录到 `specs/042-upgrade-dsh-0-4-0-rc1/research.md`
+- [X] T001 核对 npm 上 `@deepseek-ai/dsh@0.4.0-rc.1` 的直接与传递 `@deepseek-ai/*` 依赖清单，记录到 `specs/042-upgrade-dsh-0-4-0-rc1/research.md`
 
 **Checkpoint**: 目标版本与传递依赖版本基线已明确，可进入 User Story 实施。
 
