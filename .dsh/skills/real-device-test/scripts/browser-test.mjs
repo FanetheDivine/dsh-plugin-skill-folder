@@ -65,7 +65,7 @@ mkdirSync(shots, { recursive: true });
 const LABELS = {
   welcome: ['继续', 'Continue'],
   plugins: ['插件', 'Plugins'],
-  installed: ['已安装插件', 'Installed plugins'],
+  installed: ['已安装', 'Installed'],
   view: ['查看', 'View'],
   configure: ['配置', 'Configure'],
   createFolder: ['新建文件夹', 'New folder'],
@@ -123,14 +123,24 @@ async function openPluginsPage(page) {
   await page.waitForTimeout(1500);
 }
 
-/** 打开被测插件的行配置页：插件页 → 包详情 → 行配置。 */
-async function openRowConfig(page) {
-  await openPluginsPage(page);
+/** 打开被测插件详情页：在侧栏选中插件并等待详情面板可见。 */
+async function openPackageDetail(page) {
+  if ((await page.locator('[data-plugin-panel]').count()) === 0) {
+    await openPluginsPage(page);
+  }
   const card = page.locator(`[data-plugin-package="${PLUGIN}"]`);
   await card.waitFor({ state: 'visible', timeout: 60000 });
-  if (!(await clickLabel(page, withNames(LABELS.view)))) {
-    throw new Error(`找不到 ${PLUGIN} 的详情入口`);
+  const detail = page.locator(`[data-plugin-detail="${PLUGIN}"]`);
+  if ((await detail.count()) === 0) {
+    await card.locator('button').first().click();
+    await detail.waitFor({ state: 'visible', timeout: 30000 });
   }
+  return { card, detail };
+}
+
+/** 打开被测插件的行配置页：插件页 → 包详情 → 行配置。 */
+async function openRowConfig(page) {
+  await openPackageDetail(page);
   if (!(await clickLabel(page, withNames(LABELS.configure)))) {
     throw new Error(`找不到 ${PLUGIN} 行的配置入口`);
   }
@@ -180,17 +190,15 @@ try {
   await check('C1 插件页：被测插件已安装且启用', async () => {
     await openPluginsPage(page);
     // 插件清单首次加载要读取整个宿主包树，可能超过 10 秒；等到已安装区出现再断言
-    await page.getByText(LABELS.installed[0], { exact: false }).first().waitFor({ timeout: 60000 });
-    // 插件卡片以包名标记，显示名随语言与元数据变化
-    const card = page.locator(`[data-plugin-package="${PLUGIN}"]`);
-    await card.waitFor({ state: 'visible', timeout: 60000 });
-    // 宿主用 role=switch 的控件承载启用状态，aria-label 为「启用 <显示名>」
-    const toggle = card.getByRole('switch');
+    await page.locator('[data-mine-group="installed"]').first().waitFor({ timeout: 60000 });
+    const { card, detail } = await openPackageDetail(page);
+    // 宿主在包详情页用 role=switch 的控件承载启用状态，aria-label 为「启用 <显示名>」
+    const toggle = detail.getByRole('switch');
     if (!(await toggle.count())) throw new Error(`${PLUGIN} 没有启用开关`);
     const enabled = (await toggle.first().getAttribute('aria-checked')) === 'true';
     await page.screenshot({ path: join(shots, 'c1-plugins.png'), fullPage: true });
     if (!enabled) throw new Error(`${PLUGIN} 的启用开关为关闭状态`);
-    // 插件导出 ./icon 时，卡片显示解码成功的图标图片
+    // 插件导出 ./icon 时，侧栏与详情页显示解码成功的图标图片
     const icons = await card
       .locator('img')
       .evaluateAll((nodes) =>

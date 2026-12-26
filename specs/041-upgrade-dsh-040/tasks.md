@@ -73,9 +73,9 @@
 
 ### Implementation & Verification for User Story 3
 
-- [ ] T012 [US3] 对齐 `run-test.mjs` 的 B2 与 B3 用例断言至当前 `SearchToolOutput` 结构（`.dsh/skills/real-device-test/scripts/run-test.mjs`）
-- [ ] T013 [US3] 在隔离 `@deepseek-ai/dsh@0.4.0-alpha.2` 环境搭建测试运行时并执行后端实机用例 A1、B0–B9（`.dsh/skills/real-device-test/scripts/setup-env.sh`、`.dsh/skills/real-device-test/scripts/run-test.mjs`）
-- [ ] T014 [US3] 启动隔离 GUI 执行浏览器用例 C1–C8 并用 `--clean` 停止清理（`.dsh/skills/real-device-test/scripts/gui-up.sh`、`.dsh/skills/real-device-test/scripts/browser-test.mjs`、`.dsh/skills/real-device-test/scripts/gui-down.sh`）
+- [X] T012 [US3] 对齐 `run-test.mjs` 的 B2 与 B3 用例断言至当前 `SearchToolOutput` 结构（`.dsh/skills/real-device-test/scripts/run-test.mjs`）
+- [X] T013 [US3] 在隔离 `@deepseek-ai/dsh@0.4.0-alpha.2` 环境搭建测试运行时并执行后端实机用例 A1、B0–B9（`.dsh/skills/real-device-test/scripts/setup-env.sh`、`.dsh/skills/real-device-test/scripts/run-test.mjs`）
+- [X] T014 [US3] 启动隔离 GUI 执行浏览器用例 C1–C8 并用 `--clean` 停止清理（`.dsh/skills/real-device-test/scripts/gui-up.sh`、`.dsh/skills/real-device-test/scripts/browser-test.mjs`、`.dsh/skills/real-device-test/scripts/gui-down.sh`）
 
 **Checkpoint**: 隔离实机后端与前端全部用例通过，控制台报错数为 0
 
