@@ -33,4 +33,20 @@
 
 ## Technical Decisions
 
-*(Populated in /speckit-plan)*
+### Decision 1: 依赖版本对齐范围
+
+- **Decision**: 将 `package.json` 中全部 `@deepseek-ai/dsh-*` 的 `devDependencies` 锁定为 `"0.4.0-rc.1"`，并将 `@deepseek-ai/cordis`、`@deepseek-ai/cordis-plugin-loader` 与 `@deepseek-ai/schemastery` 分别更新为 `~4.3.0`、`~1.3.0` 与 `~3.21.0`，同时用新的 `pnpm-lock.yaml` 解析结果全量替换 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude`。
+- **Rationale**: 与 npm 上的 `@deepseek-ai/dsh@0.4.0-rc.1` 清单及依赖链（`cordis@4.3.0`、`cosmokit@1.11.0`、`cordis-plugin-loader@1.3.0`、`schemastery@3.21.0`）严格对齐，满足 `tests/dependency-versions.test.ts` 的单一版本解析与冷却豁免校验。
+- **Alternatives considered**: 仅更新 `dsh-*` 而不更新 `cordis` / `schemastery`，会导致锁文件与宿主实际解析的 `4.3.0` / `3.21.0` 出现多版本或冷却校验失败，因此不采用。
+
+### Decision 2: 宿主新版本 API 评估与代码调整策略
+
+- **Decision**: 保留当前基于 `agent/pre-step`（`{ prepend: true }`）、`agent.session.deriveMessages()`、`ctx.skills.snapshot`、`ctx.configForms.get` 与 `SettingsFormModel` / `ui-primitives` 的实现；仅在安装 `0.4.0-rc.1` 后依据真实 `tsc`、单测与隔离实机测试结果按需修复兼容问题。
+- **Rationale**: 核查 `dsh-v0.4.0-rc.1` 源码后确认：`tool-skill` 未提供目录折叠钩子（`excludedSkills` 会连带禁用加载与 `/name`）；`agent.session.deriveMessages()` 未弃用且具增量缓存；`tsdown.config.ts` 的 `PLATFORM_MODULES` 与 `packages/client/web/src/platform.ts` 一致；UI 槽位与表单契约无替代接口。
+- **Alternatives considered**: 改用 `tool-skill` 的 `excludedSkills` 隐藏已分组技能，会破坏“折叠后仍可用 `skill` 加载与 `/name` 调用”的核心功能边界；改用 `session.readEvents()` 自行重演表面节点，会失去 `deriveMessages()` 的官方增量投影与压缩同步语义，因此不采用。
+
+### Decision 3: 隔离实机测试与发布流程
+
+- **Decision**: 在升级依赖并确认 `pnpm format && pnpm run full-check` 通过后，执行 `real-device-test` 的全部阶段（A1、B0–B9、C1–C8）验证 `@deepseek-ai/dsh@0.4.0-rc.1` 实机行为，随后补充 `CHANGELOG.md` 的 `## Unreleased` 条目、合并 PR 并执行 `release` 发布新版本。
+- **Rationale**: 满足用户授权的端到端推进要求，同时严格遵守四重隔离约束与仓库发布流程。
+- **Alternatives considered**: 仅依赖静态类型检查与纯函数单测跳过实机验证，违反宪章原则 II 实机验证条款且无法发现宿主运行时漂移，因此不采用。
