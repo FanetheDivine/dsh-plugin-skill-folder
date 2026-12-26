@@ -46,6 +46,12 @@ export interface PluginCtxOptions {
   complete?: boolean;
   /** 会话工作目录。 */
   cwd?: string;
+  /** 非本地执行主机信息，供 `workingDirectory.host` 返回。 */
+  execHost?: { readonly id: string; readonly cwd: string } | undefined;
+  /** 是否提供 `workingDirectory.host` 方法，默认提供。 */
+  hasWorkingDirectoryHost?: boolean;
+  /** `execHostPolicy.canSwitchHosts` 返回值；未设置时不提供 `execHostPolicy` 服务。 */
+  canSwitchHosts?: boolean | undefined;
   /** `connection` 服务是否可用，默认可用。 */
   connection?: boolean;
   /** 是否提供 `configEditor`，默认提供。 */
@@ -130,8 +136,13 @@ export function makePluginCtx(options: PluginCtxOptions = {}) {
       listeners.push({ event, fn, options: opts });
       return () => undefined;
     },
-    /** 读取宿主服务；只提供本插件用到的 `configEditor`。 */
+    /** 读取宿主服务；提供 `configEditor` 与可选 `execHostPolicy`。 */
     get(name: string) {
+      if (name === 'execHostPolicy' && options.canSwitchHosts !== undefined) {
+        return {
+          canSwitchHosts: () => options.canSwitchHosts,
+        };
+      }
       if (name !== 'configEditor' || options.configEditor === false) return undefined;
       return {
         edit: async (
@@ -189,6 +200,7 @@ export function makePluginCtx(options: PluginCtxOptions = {}) {
     },
     workingDirectory: {
       ensure: async () => options.cwd ?? 'C:/workspace',
+      ...(options.hasWorkingDirectoryHost === false ? {} : { host: () => options.execHost }),
     },
     /** 技能快照读取，测试可替换。 */
     snapshot: (async () => ({

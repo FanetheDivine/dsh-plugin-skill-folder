@@ -1,7 +1,13 @@
 // 技能判定测试：可由模型调用过滤、全局来源与路径判定、全局列表读取。
 import { describe, expect, it } from 'vitest';
 
-import { isGlobalSummary, isModelInvocable, loadGlobalSkills, toSkillItem } from '../src/skills.ts';
+import {
+  isGlobalSummary,
+  isModelInvocable,
+  isUsableOnHost,
+  loadGlobalSkills,
+  toSkillItem,
+} from '../src/skills.ts';
 
 /** 构造一条技能摘要。 */
 function summary(name: string, extra: Record<string, unknown> = {}) {
@@ -64,6 +70,102 @@ describe('全局来源判定', () => {
     });
     const global = [summary('lark-doc', { path: 'C:/Users/me/.agents/skills/lark-doc/SKILL.md' })];
     expect(isGlobalSummary(skill, global)).toBe(true);
+  });
+
+  it('不同主机的同名同路径项目技能不被误判为全局技能', () => {
+    const remoteProject = summary('lark-doc', {
+      source: 'project-agents',
+      path: '/home/me/.agents/skills/lark-doc/SKILL.md',
+      resourceBase: {
+        kind: 'directory',
+        path: '/home/me/.agents/skills/lark-doc',
+        host: 'remote-1',
+      },
+    });
+    const localGlobal = [
+      summary('lark-doc', {
+        path: '/home/me/.agents/skills/lark-doc/SKILL.md',
+        resourceBase: { kind: 'directory', path: '/home/me/.agents/skills/lark-doc' },
+      }),
+    ];
+    expect(isGlobalSummary(remoteProject, localGlobal)).toBe(false);
+  });
+
+  it('同一执行主机的同路径项目技能可认回全局技能', () => {
+    const remoteProject = summary('lark-doc', {
+      source: 'project-agents',
+      path: '/home/me/.agents/skills/lark-doc/SKILL.md',
+      resourceBase: {
+        kind: 'directory',
+        path: '/home/me/.agents/skills/lark-doc',
+        host: 'remote-1',
+      },
+    });
+    const remoteGlobal = [
+      summary('lark-doc', {
+        path: '/home/me/.agents/skills/lark-doc/SKILL.md',
+        resourceBase: {
+          kind: 'directory',
+          path: '/home/me/.agents/skills/lark-doc',
+          host: 'remote-1',
+        },
+      }),
+    ];
+    expect(isGlobalSummary(remoteProject, remoteGlobal)).toBe(true);
+  });
+});
+
+describe('执行主机可用性过滤', () => {
+  it('本地主机或可切换主机模式保留全部技能', () => {
+    const localSkill = summary('local', {
+      resourceBase: { kind: 'directory', path: 'C:/local/skill' },
+    });
+    const opaqueSkill = summary('opaque', {
+      resourceBase: { kind: 'opaque', description: 'memory' },
+    });
+    expect(isUsableOnHost({}, localSkill)).toBe(true);
+    expect(isUsableOnHost({}, opaqueSkill)).toBe(true);
+    expect(isUsableOnHost({ host: 'remote-1', hostIsOnlyMachine: false }, localSkill)).toBe(true);
+    expect(isUsableOnHost({ host: 'remote-1', hostIsOnlyMachine: false }, opaqueSkill)).toBe(true);
+  });
+
+  it('仅执行主机模式只保留无基准、URL 与同主机目录技能', () => {
+    const lookup = { host: 'remote-1', hostIsOnlyMachine: true };
+    expect(isUsableOnHost(lookup, summary('plain'))).toBe(true);
+    expect(
+      isUsableOnHost(
+        lookup,
+        summary('remote-url', { resourceBase: { kind: 'url', url: 'https://x/s' } }),
+      ),
+    ).toBe(true);
+    expect(
+      isUsableOnHost(
+        lookup,
+        summary('same-host', {
+          resourceBase: { kind: 'directory', path: '/remote/s', host: 'remote-1' },
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      isUsableOnHost(
+        lookup,
+        summary('local-dir', { resourceBase: { kind: 'directory', path: 'C:/local/s' } }),
+      ),
+    ).toBe(false);
+    expect(
+      isUsableOnHost(
+        lookup,
+        summary('other-host', {
+          resourceBase: { kind: 'directory', path: '/other/s', host: 'remote-2' },
+        }),
+      ),
+    ).toBe(false);
+    expect(
+      isUsableOnHost(
+        lookup,
+        summary('opaque', { resourceBase: { kind: 'opaque', description: 'local' } }),
+      ),
+    ).toBe(false);
   });
 });
 

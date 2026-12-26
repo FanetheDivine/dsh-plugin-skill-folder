@@ -342,14 +342,15 @@ try {
     const { data } = toolPayload(a);
     assert(data.results.length > 0, `查询 ${chosen} 没有结果`);
     assert.equal(data.results[0].name, chosen, `首位应是 ${chosen}，实际 ${data.results[0].name}`);
-    assert.equal(data.results[0].match, 'exact', '准确名称命中应标记为 exact');
-    assert.equal(data.query, chosen, `结果应回显查询词 ${chosen}`);
-    assert.equal(data.folder, null, '未限定文件夹时 folder 应为 null');
-    assert(
-      typeof data.total === 'number' && data.total >= data.results.length,
-      'total 应不小于本页条数',
-    );
-    return { query: chosen, total: data.total, first: data.results[0] };
+    assert.equal(typeof data.results[0].description, 'string', '结果应包含 description 字符串');
+    assert.equal(typeof data.more, 'boolean', '结果应包含 more 布尔值');
+    assert.equal(typeof data.complete, 'boolean', '结果应包含 complete 布尔值');
+    return {
+      query: chosen,
+      count: data.results.length,
+      first: data.results[0],
+      complete: data.complete,
+    };
   });
 
   await check('B3 folder 检索列出该文件夹成员', async () => {
@@ -365,8 +366,6 @@ try {
     const a = await create('rdt-folder');
     await turn(a, searchCase({ folder: 'rdt-folder' }));
     const { data } = toolPayload(a);
-    assert.equal(data.folder, 'rdt-folder', `结果应回显文件夹名，实际 ${data.folder}`);
-    assert.equal(data.query, null, '只给 folder 时 query 应为 null');
     const names = data.results.map((hit) => hit.name);
     assert.deepEqual(
       names,
@@ -374,9 +373,11 @@ try {
       `成员应为 ${members.join(', ')}，实际 ${names.join(', ')}`,
     );
     assert(
-      data.results.every((hit) => hit.folder === 'rdt-folder' && hit.match === 'folder'),
-      '按文件夹列出时每条结果都应标记 folder',
+      data.results.every((hit) => typeof hit.description === 'string'),
+      '每条结果都应包含 description 字符串',
     );
+    assert.equal(data.more, false, '成员总数不超过默认分页时 more 应为 false');
+    assert.equal(typeof data.complete, 'boolean', '结果应包含 complete 布尔值');
     return { folder: 'rdt-folder', members: names };
   });
 

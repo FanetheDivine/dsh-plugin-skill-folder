@@ -7,7 +7,7 @@ import { type FolderConfig, type PluginConfig, readConfig } from './config.ts';
 import { PLUGIN_LABEL, TOOL_NAME } from './constants.ts';
 import { type RouteHost, registerSkillsRoute } from './routes.ts';
 import { buildSearchTool } from './search-tool.ts';
-import type { SkillSummary } from './skills.ts';
+import { isUsableOnHost, type SkillLookupContext, type SkillSummary } from './skills.ts';
 import type { Context } from './types.ts';
 
 export { Config } from './config.ts';
@@ -21,11 +21,9 @@ export const inject = ['tools', 'skills', 'workingDirectory'];
 /** 宿主 `skills` 服务的最小读取面。 */
 interface SkillsService {
   /** 读取带完整性标记的快照。 */
-  snapshot: (options: {
-    cwd?: string | undefined;
-    scope?: object | undefined;
-    signal?: AbortSignal | undefined;
-  }) => Promise<{ readonly skills: readonly SkillSummary[]; readonly complete: boolean }>;
+  snapshot: (
+    options: SkillLookupContext,
+  ) => Promise<{ readonly skills: readonly SkillSummary[]; readonly complete: boolean }>;
 }
 
 /** 宿主 `tools` 服务的最小面。 */
@@ -40,6 +38,14 @@ interface ToolsService {
 interface WorkingDirectoryService {
   /** 读取会话工作目录。 */
   ensure: (agent: object, signal?: AbortSignal) => Promise<string>;
+  /** 读取会话绑定的非本地执行主机。 */
+  host?: (session: object) => { readonly id: string; readonly cwd: string } | undefined;
+}
+
+/** 宿主 `execHostPolicy` 服务的最小面。 */
+interface ExecHostPolicyService {
+  /** 判断会话是否允许在本地与执行主机之间切换。 */
+  canSwitchHosts: (session: object) => boolean;
 }
 
 /** 宿主 `agentPresets` 服务的最小面。 */
@@ -148,6 +154,31 @@ function isCatalogSource(message: { source?: unknown }): boolean {
 }
 
 /**
+ * 解析当前 Agent 的技能查找上下文。
+ * 绑定非本地执行主机时沿用该主机的工作目录与切换策略，其余情况回退到本地工作目录。
+ */
+async function resolveSkillLookup(
+  services: PluginServices,
+  agent: object | undefined,
+  signal: AbortSignal | undefined,
+): Promise<SkillLookupContext> {
+  const session = (agent as { session?: object | undefined } | undefined)?.session;
+  const host = session === undefined ? undefined : services.workingDirectory?.host?.(session);
+  if (host === undefined || session === undefined) {
+    const cwd = await services.workingDirectory?.ensure(agent ?? {}, signal);
+    return { cwd, scope: agent, signal };
+  }
+  const policy = services.get?.('execHostPolicy') as ExecHostPolicyService | undefined;
+  return {
+    cwd: host.cwd,
+    host: host.id,
+    hostIsOnlyMachine: policy?.canSwitchHosts(session) === false,
+    scope: agent,
+    signal,
+  };
+}
+
+/**
  * 插件启用时调用：解析配置、改写模型目录、监听配置热更新。
  * `config` 的字段是热重载引用，保存配置后读取新值。
  */
@@ -156,17 +187,16 @@ export function apply(ctx: Context, config?: unknown): void {
   const services = ctx as unknown as PluginServices;
   services.logger.info?.(`[${PLUGIN_LABEL}] apply: folders=${String(current.folders.length)}`);
 
-  /** 读取本 Agent 的技能快照。 */
+  /** 读取本 Agent 的可用技能快照。 */
   const readSkills = async (context: { agent?: unknown; signal?: AbortSignal | undefined }) => {
     const agent = context.agent as object | undefined;
-    const cwd = await services.workingDirectory?.ensure(agent ?? {}, context.signal);
-    const snapshot = await services.skills?.snapshot({
-      cwd,
-      scope: agent,
-      signal: context.signal,
-    });
+    const lookup = await resolveSkillLookup(services, agent, context.signal);
+    const snapshot = await services.skills?.snapshot(lookup);
     if (snapshot === undefined) throw new Error(`${PLUGIN_LABEL}: skills service unavailable`);
-    return snapshot;
+    return {
+      skills: snapshot.skills.filter((skill) => isUsableOnHost(lookup, skill)),
+      complete: snapshot.complete,
+    };
   };
 
   /** 按当前配置注册检索工具，返回注销函数。 */
@@ -283,16 +313,17 @@ export function apply(ctx: Context, config?: unknown): void {
           const searchVisible = hasTool(services.tools, TOOL_NAME, agent);
           if (!searchVisible) return decision;
           if (!decision.messages.some(isCatalogSource)) return decision;
-          const cwd = await services.workingDirectory?.ensure(agent, signal);
+          const lookup = await resolveSkillLookup(services, agent, signal);
           let snapshot: Awaited<ReturnType<SkillsService['snapshot']>> | undefined;
           try {
-            snapshot = await services.skills?.snapshot({ cwd, scope: agent, signal });
+            snapshot = await services.skills?.snapshot(lookup);
           } catch (error) {
             // 读取失败时保持原生目录，下一轮再试
             services.logger.warn?.(`[${PLUGIN_LABEL}] skill snapshot failed: ${String(error)}`);
             return decision;
           }
           if (snapshot === undefined) return decision;
+          const usableSkills = snapshot.skills.filter((skill) => isUsableOnHost(lookup, skill));
           // 读不到已呈现记录时按未知处理：照常注入一条折叠目录
           let presented: string | undefined;
           try {
@@ -303,7 +334,7 @@ export function apply(ctx: Context, config?: unknown): void {
             );
           }
           const folded = foldCatalog(decision.messages as unknown as SkillCatalogMessage[], {
-            skills: snapshot.skills,
+            skills: usableSkills,
             folders: current.folders,
             toolVisible: true,
             presented,

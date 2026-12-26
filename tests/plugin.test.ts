@@ -122,6 +122,102 @@ describe('apply 接线', () => {
     expect(result).toBe(decision);
     expect(ctx._loggerCalls.some((call) => call.level === 'warn')).toBe(true);
   });
+
+  it('仅执行主机模式向快照透传 host 与 hostIsOnlyMachine，并过滤异主机目录技能', async () => {
+    const remoteSkill = {
+      name: 'lark-doc',
+      description: '飞书文档',
+      invocation: { modelInvocable: true, userInvocable: true },
+      source: 'user-agents',
+      provider: 'filesystem',
+      resourceBase: {
+        kind: 'directory' as const,
+        path: '/remote/.agents/skills/lark-doc',
+        host: 'remote-1',
+      },
+    };
+    const localOnlySkill = {
+      name: 'lark-sheet',
+      description: '飞书表格',
+      invocation: { modelInvocable: true, userInvocable: true },
+      source: 'user-agents',
+      provider: 'filesystem',
+      resourceBase: { kind: 'directory' as const, path: 'C:/Users/me/.agents/skills/lark-sheet' },
+    };
+    const ctx = makePluginCtx({
+      execHost: { id: 'remote-1', cwd: '/remote/work' },
+      canSwitchHosts: false,
+      skills: [remoteSkill, localOnlySkill],
+    });
+    let ensureCalls = 0;
+    ctx.workingDirectory.ensure = async () => {
+      ensureCalls += 1;
+      return 'C:/workspace';
+    };
+    const seen: Record<string, unknown> = {};
+    ctx.snapshot = async (options) => {
+      Object.assign(seen, options);
+      return { skills: [remoteSkill, localOnlySkill], complete: true };
+    };
+    apply(ctx as never, {
+      folders: [
+        { name: 'lark', description: '飞书', skills: ['lark-doc'] },
+        { name: 'sheet', description: '表格', skills: ['lark-sheet'] },
+      ],
+    });
+    const result = (await ctx._runPreStep(
+      { agent: { id: 'a', session: { id: 's1' } } },
+      async () => ({ kind: 'enter' as const, messages: [ctx.catalog] }),
+    )) as { messages: { content: { text?: string }[] }[] };
+    expect(ensureCalls).toBe(0);
+    expect(seen).toMatchObject({
+      cwd: '/remote/work',
+      host: 'remote-1',
+      hostIsOnlyMachine: true,
+      scope: { id: 'a', session: { id: 's1' } },
+    });
+    const text = result.messages[0]?.content[0]?.text ?? '';
+    expect(text).toContain('`lark` (1 skills): 飞书');
+    expect(text).not.toContain('`sheet`');
+  });
+
+  it('可切换执行主机或缺少 execHostPolicy 时 hostIsOnlyMachine 为 false', async () => {
+    const ctx = makePluginCtx({
+      execHost: { id: 'remote-1', cwd: '/remote/work' },
+    });
+    const seen: Record<string, unknown> = {};
+    ctx.snapshot = async (options) => {
+      Object.assign(seen, options);
+      return { skills: ctx.skillsFixture, complete: true };
+    };
+    apply(ctx as never, {});
+    await ctx._runPreStep({ agent: { id: 'a', session: { id: 's1' } } }, async () => ({
+      kind: 'enter' as const,
+      messages: [ctx.catalog],
+    }));
+    expect(seen).toMatchObject({
+      cwd: '/remote/work',
+      host: 'remote-1',
+      hostIsOnlyMachine: false,
+    });
+  });
+
+  it('workingDirectory.host 缺席时安全回退至 ensure', async () => {
+    const ctx = makePluginCtx({ hasWorkingDirectoryHost: false });
+    const seen: Record<string, unknown> = {};
+    ctx.snapshot = async (options) => {
+      Object.assign(seen, options);
+      return { skills: ctx.skillsFixture, complete: true };
+    };
+    apply(ctx as never, {});
+    await ctx._runPreStep({ agent: { id: 'a', session: { id: 's1' } } }, async () => ({
+      kind: 'enter' as const,
+      messages: [ctx.catalog],
+    }));
+    expect(seen['cwd']).toBe('C:/workspace');
+    expect('host' in seen).toBe(false);
+    expect('hostIsOnlyMachine' in seen).toBe(false);
+  });
 });
 
 describe('检索工具注册', () => {
@@ -189,6 +285,57 @@ describe('检索工具注册', () => {
       { folder: 'lark' },
       { agent: { id: 'a' }, signal: new AbortController().signal },
     );
+    expect(result).toEqual({
+      results: [{ name: 'lark-doc', description: '飞书文档' }],
+      more: false,
+      complete: true,
+    });
+  });
+
+  it('仅执行主机模式时 skill_search 透传主机参数并过滤异主机目录技能', async () => {
+    const remoteSkill = {
+      name: 'lark-doc',
+      description: '飞书文档',
+      invocation: { modelInvocable: true, userInvocable: true },
+      source: 'user-agents',
+      provider: 'filesystem',
+      resourceBase: {
+        kind: 'directory' as const,
+        path: '/remote/.agents/skills/lark-doc',
+        host: 'remote-1',
+      },
+    };
+    const localOnlySkill = {
+      name: 'lark-sheet',
+      description: '飞书表格',
+      invocation: { modelInvocable: true, userInvocable: true },
+      source: 'user-agents',
+      provider: 'filesystem',
+      resourceBase: { kind: 'directory' as const, path: 'C:/Users/me/.agents/skills/lark-sheet' },
+    };
+    const ctx = makePluginCtx({
+      execHost: { id: 'remote-1', cwd: '/remote/work' },
+      canSwitchHosts: false,
+      skills: [remoteSkill, localOnlySkill],
+    });
+    const seen: Record<string, unknown> = {};
+    ctx.snapshot = async (options) => {
+      Object.assign(seen, options);
+      return { skills: [remoteSkill, localOnlySkill], complete: true };
+    };
+    apply(ctx as never, {
+      folders: [{ name: 'lark', description: '飞书', skills: ['lark-doc', 'lark-sheet'] }],
+    });
+    const tool = ctx._registeredTools.find((entry) => entry.name === 'skill_search');
+    const result = await tool?.execute(
+      { folder: 'lark' },
+      { agent: { id: 'a', session: { id: 's1' } }, signal: new AbortController().signal },
+    );
+    expect(seen).toMatchObject({
+      cwd: '/remote/work',
+      host: 'remote-1',
+      hostIsOnlyMachine: true,
+    });
     expect(result).toEqual({
       results: [{ name: 'lark-doc', description: '飞书文档' }],
       more: false,
