@@ -33,7 +33,7 @@ DSH 插件是一个 npm 包。宿主按约定的入口加载它。
 | --- | --- |
 | `src/config.ts` | `Config` schema、默认值、严格校验与实时读取 |
 | `src/folders.ts` | 文件夹查找、成员集合、未分组集合与校验 |
-| `src/skills.ts` | 模型可调用过滤、全局来源判定、全局列表读取 |
+| `src/skills.ts` | 模型可调用过滤、执行主机可用性判定、全局来源判定、全局列表读取 |
 | `src/search.ts` | 查询分词、相关度排序、分页与摘要截断 |
 | `src/search-tool.ts` | `skill_search` 的参数与输出 schema、参数校验 |
 | `src/catalog.ts` | 把原生技能目录改写为「未归组条目 + 文件夹摘要」，并在正文已呈现时丢弃重发 |
@@ -90,7 +90,9 @@ DSH 插件是一个 npm 包。宿主按约定的入口加载它。
 | 文件夹成员当前都不存在 | 该文件夹不展示 |
 | 没有条目被折叠 | 目录保持原样 |
 
-全局判定见 `isGlobalSummary`：来源不以 `project-` 开头即全局。来源为 `project-` 但与全局列表中的同名技能路径相同时也算全局，这样会话根目录位于用户主目录时，`~/.agents/skills` 被标成项目来源仍能正确折叠。
+全局判定见 `isGlobalSummary`：来源不以 `project-` 开头即全局。来源为 `project-` 但与全局列表中的同名技能路径及 `resourceBase.host` 相同时也算全局，这样会话根目录位于主目录时，主目录下的全局技能被标成项目来源仍能正确折叠，同时跨主机同名同路径项目技能保持独立。
+
+会话绑定非本地执行主机时，插件通过 `workingDirectory.host(agent.session)` 与 `execHostPolicy.canSwitchHosts(agent.session)` 读取执行主机目录、`host` 标识与 `hostIsOnlyMachine` 标记并透传给 `skills.snapshot`。当 `hostIsOnlyMachine` 为 `true` 时，`isUsableOnHost` 仅保留无 `resourceBase`、`url` 基准或 `host` 与当前执行主机一致的目录技能。
 
 ### 检索
 
@@ -98,7 +100,7 @@ DSH 插件是一个 npm 包。宿主按约定的入口加载它。
 
 1. 校验参数：`query` 与 `folder` 至少给一个，`query` 最多 512 字符，`limit` 1–20，`offset` 非负。
 2. 校验本 Agent 能看到原生 `skill` 加载器或处于 PTC 根注册表下。
-3. 用 `cwd` 与 `scope` 读取技能快照。
+3. 通过 `resolveSkillLookup` 解析当前会话工作目录与执行主机上下文，读取技能快照并按 `isUsableOnHost` 过滤。
 4. 分词、评分、过滤、排序、分页，输出技能名与描述。
 
 分词与匹配：

@@ -85,9 +85,9 @@
 
 **Purpose**: 同步文档、变更记录并完成交付门禁审查
 
-- [ ] T015 [P] 同步执行主机适配与平台模块表说明（`docs/how-it-works.md`）
-- [ ] T016 [P] 补充本次升级与兼容修复记录（`CHANGELOG.md`）
-- [ ] T017 审查全部新增测试与脚本合规性并执行最终门禁 `pnpm format && pnpm run full-check`（`package.json`、`tests/`）
+- [X] T015 [P] 同步执行主机适配与平台模块表说明（`docs/how-it-works.md`）
+- [X] T016 [P] 补充本次升级与兼容修复记录（`CHANGELOG.md`）
+- [X] T017 审查全部新增测试与脚本合规性并执行最终门禁 `pnpm format && pnpm run full-check`（`package.json`、`tests/`）
 
 ## Dependencies & Execution Order
 
