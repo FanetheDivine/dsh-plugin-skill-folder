@@ -29,13 +29,13 @@ description: "Task list for DSH 0.4.0-rc.1 upgrade"
 
 ### Tests for User Story 1
 
-- [ ] T002 [US1] 运行 `tests/dependency-versions.test.ts` 确认现有基线校验生效并记录升级前预期变更点，路径 `tests/dependency-versions.test.ts`
+- [X] T002 [US1] 运行 `tests/dependency-versions.test.ts` 确认现有基线校验生效并记录升级前预期变更点，路径 `tests/dependency-versions.test.ts`
 
 ### Implementation for User Story 1
 
-- [ ] T003 [P] [US1] 更新 `package.json` 中全部 `@deepseek-ai/dsh-*` 的 `devDependencies` 至 `"0.4.0-rc.1"`，并更新 `@deepseek-ai/cordis`（`~4.3.0`）、`@deepseek-ai/cordis-plugin-loader`（`~1.3.0`）与 `@deepseek-ai/schemastery`（`~3.21.0`），路径 `package.json`
-- [ ] T004 [US1] 先行更新 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 以放行目标版本安装，执行 `pnpm install` 生成新 `pnpm-lock.yaml`，再按 `pnpm-lock.yaml` 实际解析结果精确清洗 `minimumReleaseAgeExclude` 并清除旧条目，路径 `pnpm-workspace.yaml`、`pnpm-lock.yaml`
-- [ ] T005 [US1] 运行 `pnpm exec vitest run --project code tests/dependency-versions.test.ts` 验证全部 5 项版本不变量通过，路径 `tests/dependency-versions.test.ts`
+- [X] T003 [P] [US1] 更新 `package.json` 中全部 `@deepseek-ai/dsh-*` 的 `devDependencies` 至 `"0.4.0-rc.1"`，并更新 `@deepseek-ai/cordis`（`~4.3.0`）、`@deepseek-ai/cordis-plugin-loader`（`~1.3.0`）与 `@deepseek-ai/schemastery`（`~3.21.0`），路径 `package.json`
+- [X] T004 [US1] 先行更新 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 以放行目标版本安装，执行 `pnpm install` 生成新 `pnpm-lock.yaml`，再按 `pnpm-lock.yaml` 实际解析结果精确清洗 `minimumReleaseAgeExclude` 并清除旧条目，路径 `pnpm-workspace.yaml`、`pnpm-lock.yaml`
+- [X] T005 [US1] 运行 `pnpm exec vitest run --project code tests/dependency-versions.test.ts` 验证全部 5 项版本不变量通过，路径 `tests/dependency-versions.test.ts`
 
 **Checkpoint**: User Story 1 完成，依赖版本与锁文件已完全对齐 `0.4.0-rc.1`。
 
