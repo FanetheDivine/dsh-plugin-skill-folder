@@ -32,14 +32,14 @@
 
 ### Tests for User Story 1
 
-- [ ] T003 [US1] 核验升级后的 `@deepseek-ai/*` 锁文件单一版本、最小发布时间排除与打包产物清单（`tests/dependency-versions.test.ts`、`tests/package-pack.test.ts`）
+- [X] T003 [US1] 核验升级后的 `@deepseek-ai/*` 锁文件单一版本、最小发布时间排除与打包产物清单（`tests/dependency-versions.test.ts`、`tests/package-pack.test.ts`）
 
 ### Implementation for User Story 1
 
-- [ ] T004 [P] [US1] 更新 `devDependencies` 中全部 `@deepseek-ai/dsh-*` 至 `0.4.0-alpha.2` 并对齐 `cordis` 系列依赖（`package.json`）
-- [ ] T005 [P] [US1] 对齐浏览器外部化平台模块表 `PLATFORM_MODULES` 至 `dsh-v0.4.0-alpha.2` 清单（`tsdown.config.ts`）
-- [ ] T006 [US1] 更新 `minimumReleaseAgeExclude` 并执行 `pnpm install` 重建单一版本锁文件（`pnpm-workspace.yaml`、`pnpm-lock.yaml`）
-- [ ] T007 [US1] 验证升级后 `tests/support/primitives.ts` 路径解析与 `tsc --noEmit` 通过（`tests/support/primitives.ts`、`src/types.ts`）
+- [X] T004 [P] [US1] 更新 `devDependencies` 中全部 `@deepseek-ai/dsh-*` 至 `0.4.0-alpha.2` 并对齐 `cordis` 系列依赖（`package.json`）
+- [X] T005 [P] [US1] 对齐浏览器外部化平台模块表 `PLATFORM_MODULES` 至 `dsh-v0.4.0-alpha.2` 清单（`tsdown.config.ts`）
+- [X] T006 [US1] 更新 `minimumReleaseAgeExclude` 并执行 `pnpm install` 重建单一版本锁文件（`pnpm-workspace.yaml`、`pnpm-lock.yaml`）
+- [X] T007 [US1] 验证升级后 `tests/support/primitives.ts` 路径解析与 `tsc --noEmit` 通过（`tests/support/primitives.ts`、`src/types.ts`）
 
 **Checkpoint**: 全部 `0.4.0-alpha.2` 类型检查与打包产物生成通过
 
