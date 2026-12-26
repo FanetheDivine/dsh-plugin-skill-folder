@@ -84,7 +84,7 @@ description: "Task list for DSH 0.4.0-rc.1 upgrade"
 
 **Purpose**: 最终测试审查、全量门禁复检与 PR 合并发布
 
-- [ ] T013 逐条对照宪章原则 II、原则 IV 与原则 V 审查变更文件与测试合规性，运行 `pnpm format && pnpm run full-check` 确认退出码为 0，路径 `package.json`
+- [X] T013 逐条对照宪章原则 II、原则 IV 与原则 V 审查变更文件与测试合规性，运行 `pnpm format && pnpm run full-check` 确认退出码为 0，路径 `package.json`
 - [ ] T014 执行 `speckit-worktree-finish`（基线同步、编号校验、推送分支、创建 PR、等待 CI 与合并并同步 `main`），随后在主工作区 `main` 执行 `.dsh/skills/release` 发布新版本到 npm 并核对线上版本，路径 `CHANGELOG.md`、`package.json`
 
 ## Dependencies & Execution Order
